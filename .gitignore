@@ -1,7 +1,6 @@
 .DS_Store
-*.xcodeproj
-*.xcworkspace
-!*.xcodeproj/project.xcworkspace
+# .xcodeproj ĐƯỢC commit — kể cả Package.resolved trong project.xcworkspace, để
+# cả team và CI resolve đúng một version package. Chỉ bỏ state riêng của từng người.
 .build/
 .swiftpm/
 DerivedData/

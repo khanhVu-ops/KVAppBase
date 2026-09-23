@@ -2,7 +2,7 @@ import Foundation
 
 /// The half of `AppEnvironment` that only exists because the app talks to a
 /// backend. It sits in `Data/` so that deleting the layer deletes it too: an app
-/// with no network has no `API_BASE_URL` in `project.yml` or `Info.plist`, and
+/// with no network has no `API_BASE_URL` in its build settings or `Info.plist`, and
 /// nothing asserting that it is there.
 ///
 /// Reading it here rather than at each call site means a missing key fails once,
@@ -15,7 +15,7 @@ extension AppEnvironment {
     /// A base project nobody can run is a base project nobody reads. Without
     /// this the sign-in screen is a dead end — there is no backend behind
     /// `api-dev.example.com` — and every screen after it is unreachable.
-    /// Switch it off in `project.yml` the moment a real API exists.
+    /// Switch it off in the target's build settings the moment a real API exists.
     var usesStubBackend: Bool { Self.api.usesStubBackend }
 
     private static let api: (baseURL: String, usesStubBackend: Bool) = {
@@ -29,7 +29,7 @@ extension AppEnvironment {
         #if DEBUG
         assert(
             baseURL?.isEmpty == false || isRunningTests,
-            "API_BASE_URL missing from Info.plist — check project.yml for this configuration"
+            "API_BASE_URL missing from Info.plist — check the target build settings for this configuration"
         )
         #endif
 

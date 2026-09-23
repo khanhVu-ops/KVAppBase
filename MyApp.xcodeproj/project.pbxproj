@@ -1,0 +1,754 @@
+// !$*UTF8*$!
+{
+	archiveVersion = 1;
+	classes = {
+	};
+	objectVersion = 77;
+	objects = {
+
+/* Begin PBXBuildFile section */
+		0D566D0F281710F6F49337CE /* KVLoggingSwiftUI in Frameworks */ = {isa = PBXBuildFile; productRef = 7420F40E424B988B6559F8DF /* KVLoggingSwiftUI */; };
+		16A6EE1165575A0758911775 /* KVRouterKit in Frameworks */ = {isa = PBXBuildFile; productRef = 0D4528BBB4B88C5C16DF4062 /* KVRouterKit */; };
+		1707D55D22626C79F0198848 /* KVRouterCore in Frameworks */ = {isa = PBXBuildFile; productRef = F09A24D3327C33C244435875 /* KVRouterCore */; };
+		2FCE4644198D77DAC3E17614 /* KVNetworkit in Frameworks */ = {isa = PBXBuildFile; productRef = CF820838058B66401E7C7046 /* KVNetworkit */; };
+		516D88EDA4BCA47545CCF3F3 /* KVLoggingNetwork in Frameworks */ = {isa = PBXBuildFile; productRef = 226D1566F6D934B11A4B40CC /* KVLoggingNetwork */; };
+		6522472362798C01456FB4FD /* KVLoggingKit in Frameworks */ = {isa = PBXBuildFile; productRef = F8F564B0DA42584AB001081C /* KVLoggingKit */; };
+		801A90ADEBF9CA32B4DF34AD /* KVLoggingConsole in Frameworks */ = {isa = PBXBuildFile; productRef = 39CF97414C4EDC4827905336 /* KVLoggingConsole */; };
+		8EC3EBBD9DE83046689675BB /* KVLoggingLocal in Frameworks */ = {isa = PBXBuildFile; productRef = BB6000ED13811484FF3B7EDA /* KVLoggingLocal */; };
+		91C078A8C0681F2613F5BAF2 /* KVToastKit in Frameworks */ = {isa = PBXBuildFile; productRef = C86C44B1BD0AE7833F03F5A3 /* KVToastKit */; };
+		9723FDF106C6D129950EA97F /* KVLoggingSecurity in Frameworks */ = {isa = PBXBuildFile; productRef = 92ED8174DF827EE274D75739 /* KVLoggingSecurity */; };
+		BA095E579890938DE6491C68 /* Kingfisher in Frameworks */ = {isa = PBXBuildFile; productRef = EB28E05B459727BDB4DE78F5 /* Kingfisher */; };
+		C49786544E6C62EEE318B132 /* KVNetworkit in Frameworks */ = {isa = PBXBuildFile; productRef = 207C311EC95B7120BB36749B /* KVNetworkit */; };
+		C975838ED7309260F19882D6 /* KVRouterTesting in Frameworks */ = {isa = PBXBuildFile; productRef = C79FC9EC76B472635D357174 /* KVRouterTesting */; };
+		ED6CC595E8E2A1C9F176E34C /* KVDIKit in Frameworks */ = {isa = PBXBuildFile; productRef = FBE93257208E6601DE1C06C6 /* KVDIKit */; };
+/* End PBXBuildFile section */
+
+/* Begin PBXContainerItemProxy section */
+		20056085BF954CB1BE1EA151 /* PBXContainerItemProxy */ = {
+			isa = PBXContainerItemProxy;
+			containerPortal = D20D8C134AF0630A2765B38B /* Project object */;
+			proxyType = 1;
+			remoteGlobalIDString = 95B215AF326162D28887FCB1;
+			remoteInfo = MyApp;
+		};
+/* End PBXContainerItemProxy section */
+
+/* Begin PBXFileReference section */
+		237B2E48D363E5FB9B47CB07 /* MyApp.app */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.application; path = MyApp.app; sourceTree = BUILT_PRODUCTS_DIR; };
+		2F21C600D487BE92833CD1B9 /* MyAppTests.xctest */ = {isa = PBXFileReference; includeInIndex = 0; lastKnownFileType = wrapper.cfbundle; path = MyAppTests.xctest; sourceTree = BUILT_PRODUCTS_DIR; };
+/* End PBXFileReference section */
+
+/* Begin PBXFileSystemSynchronizedBuildFileExceptionSet section */
+		8BBB5E1F8904279B69668C74 /* PBXFileSystemSynchronizedBuildFileExceptionSet */ = {
+			isa = PBXFileSystemSynchronizedBuildFileExceptionSet;
+			membershipExceptions = (
+				App/Resources/Info.plist,
+			);
+			target = 95B215AF326162D28887FCB1 /* MyApp */;
+		};
+/* End PBXFileSystemSynchronizedBuildFileExceptionSet section */
+
+/* Begin PBXFileSystemSynchronizedRootGroup section */
+		D9750F325C841EACADD978C3 /* MyApp */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			exceptions = (
+				8BBB5E1F8904279B69668C74 /* PBXFileSystemSynchronizedBuildFileExceptionSet */,
+			);
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = MyApp;
+			sourceTree = "<group>";
+		};
+		F743F57DCCC0870B1D15A7AE /* MyAppTests */ = {
+			isa = PBXFileSystemSynchronizedRootGroup;
+			explicitFileTypes = {
+			};
+			explicitFolders = (
+			);
+			path = MyAppTests;
+			sourceTree = "<group>";
+		};
+/* End PBXFileSystemSynchronizedRootGroup section */
+
+/* Begin PBXFrameworksBuildPhase section */
+		4DE831460678B57E095D5E6A /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				C975838ED7309260F19882D6 /* KVRouterTesting in Frameworks */,
+				2FCE4644198D77DAC3E17614 /* KVNetworkit in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		66D150918DB51E31B2E8E584 /* Frameworks */ = {
+			isa = PBXFrameworksBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+				16A6EE1165575A0758911775 /* KVRouterKit in Frameworks */,
+				1707D55D22626C79F0198848 /* KVRouterCore in Frameworks */,
+				ED6CC595E8E2A1C9F176E34C /* KVDIKit in Frameworks */,
+				C49786544E6C62EEE318B132 /* KVNetworkit in Frameworks */,
+				91C078A8C0681F2613F5BAF2 /* KVToastKit in Frameworks */,
+				6522472362798C01456FB4FD /* KVLoggingKit in Frameworks */,
+				0D566D0F281710F6F49337CE /* KVLoggingSwiftUI in Frameworks */,
+				8EC3EBBD9DE83046689675BB /* KVLoggingLocal in Frameworks */,
+				9723FDF106C6D129950EA97F /* KVLoggingSecurity in Frameworks */,
+				516D88EDA4BCA47545CCF3F3 /* KVLoggingNetwork in Frameworks */,
+				801A90ADEBF9CA32B4DF34AD /* KVLoggingConsole in Frameworks */,
+				BA095E579890938DE6491C68 /* Kingfisher in Frameworks */,
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXFrameworksBuildPhase section */
+
+/* Begin PBXGroup section */
+		61B286794EC1C95E4FD91338 = {
+			isa = PBXGroup;
+			children = (
+				D9750F325C841EACADD978C3 /* MyApp */,
+				F743F57DCCC0870B1D15A7AE /* MyAppTests */,
+				FF89FD894BEFEC90C393D9C4 /* Products */,
+			);
+			sourceTree = "<group>";
+		};
+		FF89FD894BEFEC90C393D9C4 /* Products */ = {
+			isa = PBXGroup;
+			children = (
+				237B2E48D363E5FB9B47CB07 /* MyApp.app */,
+				2F21C600D487BE92833CD1B9 /* MyAppTests.xctest */,
+			);
+			name = Products;
+			sourceTree = "<group>";
+		};
+/* End PBXGroup section */
+
+/* Begin PBXNativeTarget section */
+		5104944F3E60EFD415650BB0 /* MyAppTests */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = D429AD3ADAE8B88C933B242D /* Build configuration list for PBXNativeTarget "MyAppTests" */;
+			buildPhases = (
+				4F1FBFE9E85299EA93A84081 /* Sources */,
+				17B7349E31F7F036A376B0CA /* Resources */,
+				4DE831460678B57E095D5E6A /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+				8772F572702B96554114D31D /* PBXTargetDependency */,
+			);
+			fileSystemSynchronizedGroups = (
+				F743F57DCCC0870B1D15A7AE /* MyAppTests */,
+			);
+			name = MyAppTests;
+			packageProductDependencies = (
+				C79FC9EC76B472635D357174 /* KVRouterTesting */,
+				CF820838058B66401E7C7046 /* KVNetworkit */,
+			);
+			productName = MyAppTests;
+			productReference = 2F21C600D487BE92833CD1B9 /* MyAppTests.xctest */;
+			productType = "com.apple.product-type.bundle.unit-test";
+		};
+		95B215AF326162D28887FCB1 /* MyApp */ = {
+			isa = PBXNativeTarget;
+			buildConfigurationList = A4FAA3409601C5ECB54DBC85 /* Build configuration list for PBXNativeTarget "MyApp" */;
+			buildPhases = (
+				750257455CA6C48D952C723D /* Sources */,
+				34FAD6744D8462372A0B029C /* Resources */,
+				66D150918DB51E31B2E8E584 /* Frameworks */,
+			);
+			buildRules = (
+			);
+			dependencies = (
+			);
+			fileSystemSynchronizedGroups = (
+				D9750F325C841EACADD978C3 /* MyApp */,
+			);
+			name = MyApp;
+			packageProductDependencies = (
+				0D4528BBB4B88C5C16DF4062 /* KVRouterKit */,
+				F09A24D3327C33C244435875 /* KVRouterCore */,
+				FBE93257208E6601DE1C06C6 /* KVDIKit */,
+				207C311EC95B7120BB36749B /* KVNetworkit */,
+				C86C44B1BD0AE7833F03F5A3 /* KVToastKit */,
+				F8F564B0DA42584AB001081C /* KVLoggingKit */,
+				7420F40E424B988B6559F8DF /* KVLoggingSwiftUI */,
+				BB6000ED13811484FF3B7EDA /* KVLoggingLocal */,
+				92ED8174DF827EE274D75739 /* KVLoggingSecurity */,
+				226D1566F6D934B11A4B40CC /* KVLoggingNetwork */,
+				39CF97414C4EDC4827905336 /* KVLoggingConsole */,
+				EB28E05B459727BDB4DE78F5 /* Kingfisher */,
+			);
+			productName = MyApp;
+			productReference = 237B2E48D363E5FB9B47CB07 /* MyApp.app */;
+			productType = "com.apple.product-type.application";
+		};
+/* End PBXNativeTarget section */
+
+/* Begin PBXProject section */
+		D20D8C134AF0630A2765B38B /* Project object */ = {
+			isa = PBXProject;
+			attributes = {
+				BuildIndependentTargetsInParallel = YES;
+				LastUpgradeCheck = 1430;
+				TargetAttributes = {
+					95B215AF326162D28887FCB1 = {
+						ProvisioningStyle = Automatic;
+					};
+				};
+			};
+			buildConfigurationList = 46AE2DEEF0ACBEB8BC36F81F /* Build configuration list for PBXProject "MyApp" */;
+			developmentRegion = en;
+			hasScannedForEncodings = 0;
+			knownRegions = (
+				Base,
+				en,
+				ar,
+				"zh-Hans",
+				"zh-Hant",
+				nl,
+				fr,
+				de,
+				hi,
+				id,
+				it,
+				ja,
+				ko,
+				"pt-BR",
+				"pt-PT",
+				ru,
+				es,
+				th,
+				tr,
+				vi,
+			);
+			mainGroup = 61B286794EC1C95E4FD91338;
+			minimizedProjectReferenceProxies = 1;
+			packageReferences = (
+				492D02879679FC54E8DD6C9E /* XCRemoteSwiftPackageReference "KVDIKit" */,
+				0E7CB82C4FD5F938FB901A0B /* XCRemoteSwiftPackageReference "KVLoggingKit" */,
+				A815E48A0F698FFCF4E7BF4B /* XCRemoteSwiftPackageReference "KVNetworkit" */,
+				221F31B185451383CA528111 /* XCRemoteSwiftPackageReference "KVRouter" */,
+				8580F90DCD9B46802C2CEF8B /* XCRemoteSwiftPackageReference "KVToastKit" */,
+				C96B891F6F81D36321442E6E /* XCRemoteSwiftPackageReference "Kingfisher" */,
+			);
+			preferredProjectObjectVersion = 77;
+			productRefGroup = FF89FD894BEFEC90C393D9C4 /* Products */;
+			projectDirPath = "";
+			projectRoot = "";
+			targets = (
+				95B215AF326162D28887FCB1 /* MyApp */,
+				5104944F3E60EFD415650BB0 /* MyAppTests */,
+			);
+		};
+/* End PBXProject section */
+
+/* Begin PBXResourcesBuildPhase section */
+		17B7349E31F7F036A376B0CA /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		34FAD6744D8462372A0B029C /* Resources */ = {
+			isa = PBXResourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXResourcesBuildPhase section */
+
+/* Begin PBXSourcesBuildPhase section */
+		4F1FBFE9E85299EA93A84081 /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+		750257455CA6C48D952C723D /* Sources */ = {
+			isa = PBXSourcesBuildPhase;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+		};
+/* End PBXSourcesBuildPhase section */
+
+/* Begin PBXTargetDependency section */
+		8772F572702B96554114D31D /* PBXTargetDependency */ = {
+			isa = PBXTargetDependency;
+			target = 95B215AF326162D28887FCB1 /* MyApp */;
+			targetProxy = 20056085BF954CB1BE1EA151 /* PBXContainerItemProxy */;
+		};
+/* End PBXTargetDependency section */
+
+/* Begin XCBuildConfiguration section */
+		3BC9F2FE6F93BE35F7549703 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.MyAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyApp.app/MyApp";
+			};
+			name = Release;
+		};
+		53FBB739A03DFDED333E0DA1 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = dwarf;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_TESTABILITY = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_DYNAMIC_NO_PIC = NO;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_OPTIMIZATION_LEVEL = 0;
+				GCC_PREPROCESSOR_DEFINITIONS = (
+					"$(inherited)",
+					"DEBUG=1",
+				);
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = INCLUDE_SOURCE;
+				MTL_FAST_MATH = YES;
+				ONLY_ACTIVE_ARCH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_ACTIVE_COMPILATION_CONDITIONS = DEBUG;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-Onone";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Debug;
+		};
+		5C288C80FE2A87F6538F76BD /* Staging */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.MyAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyApp.app/MyApp";
+			};
+			name = Staging;
+		};
+		866294BBCF218BA78F2419A4 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				API_BASE_URL = "https://api-dev.example.com";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_TESTABILITY = YES;
+				ENVIRONMENT_NAME = debug;
+				INFOPLIST_FILE = MyApp/App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.myapp;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				USES_STUB_BACKEND = YES;
+			};
+			name = Debug;
+		};
+		CD8095825CE070DE54C1A347 /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				API_BASE_URL = "https://api.example.com";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_TESTABILITY = NO;
+				ENVIRONMENT_NAME = production;
+				INFOPLIST_FILE = MyApp/App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.myapp;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				USES_STUB_BACKEND = NO;
+			};
+			name = Release;
+		};
+		CDB2FE40F7F443040D6C7847 /* Debug */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				BUNDLE_LOADER = "$(TEST_HOST)";
+				GENERATE_INFOPLIST_FILE = YES;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+					"@loader_path/Frameworks",
+				);
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.MyAppTests;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = "1,2";
+				TEST_HOST = "$(BUILT_PRODUCTS_DIR)/MyApp.app/MyApp";
+			};
+			name = Debug;
+		};
+		D1199B124EE5FBBDFDAEFF0A /* Release */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Release;
+		};
+		DB42643374008CC98182C740 /* Staging */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				ALWAYS_SEARCH_USER_PATHS = NO;
+				CLANG_ANALYZER_NONNULL = YES;
+				CLANG_ANALYZER_NUMBER_OBJECT_CONVERSION = YES_AGGRESSIVE;
+				CLANG_CXX_LANGUAGE_STANDARD = "gnu++14";
+				CLANG_CXX_LIBRARY = "libc++";
+				CLANG_ENABLE_MODULES = YES;
+				CLANG_ENABLE_OBJC_ARC = YES;
+				CLANG_ENABLE_OBJC_WEAK = YES;
+				CLANG_WARN_BLOCK_CAPTURE_AUTORELEASING = YES;
+				CLANG_WARN_BOOL_CONVERSION = YES;
+				CLANG_WARN_COMMA = YES;
+				CLANG_WARN_CONSTANT_CONVERSION = YES;
+				CLANG_WARN_DEPRECATED_OBJC_IMPLEMENTATIONS = YES;
+				CLANG_WARN_DIRECT_OBJC_ISA_USAGE = YES_ERROR;
+				CLANG_WARN_DOCUMENTATION_COMMENTS = YES;
+				CLANG_WARN_EMPTY_BODY = YES;
+				CLANG_WARN_ENUM_CONVERSION = YES;
+				CLANG_WARN_INFINITE_RECURSION = YES;
+				CLANG_WARN_INT_CONVERSION = YES;
+				CLANG_WARN_NON_LITERAL_NULL_CONVERSION = YES;
+				CLANG_WARN_OBJC_IMPLICIT_RETAIN_SELF = YES;
+				CLANG_WARN_OBJC_LITERAL_CONVERSION = YES;
+				CLANG_WARN_OBJC_ROOT_CLASS = YES_ERROR;
+				CLANG_WARN_QUOTED_INCLUDE_IN_FRAMEWORK_HEADER = YES;
+				CLANG_WARN_RANGE_LOOP_ANALYSIS = YES;
+				CLANG_WARN_STRICT_PROTOTYPES = YES;
+				CLANG_WARN_SUSPICIOUS_MOVE = YES;
+				CLANG_WARN_UNGUARDED_AVAILABILITY = YES_AGGRESSIVE;
+				CLANG_WARN_UNREACHABLE_CODE = YES;
+				CLANG_WARN__DUPLICATE_METHOD_MATCH = YES;
+				COPY_PHASE_STRIP = NO;
+				DEBUG_INFORMATION_FORMAT = "dwarf-with-dsym";
+				ENABLE_NS_ASSERTIONS = NO;
+				ENABLE_STRICT_OBJC_MSGSEND = YES;
+				ENABLE_USER_SCRIPT_SANDBOXING = NO;
+				GCC_C_LANGUAGE_STANDARD = gnu11;
+				GCC_NO_COMMON_BLOCKS = YES;
+				GCC_WARN_64_TO_32_BIT_CONVERSION = YES;
+				GCC_WARN_ABOUT_RETURN_TYPE = YES_ERROR;
+				GCC_WARN_UNDECLARED_SELECTOR = YES;
+				GCC_WARN_UNINITIALIZED_AUTOS = YES_AGGRESSIVE;
+				GCC_WARN_UNUSED_FUNCTION = YES;
+				GCC_WARN_UNUSED_VARIABLE = YES;
+				IPHONEOS_DEPLOYMENT_TARGET = 16.0;
+				MTL_ENABLE_DEBUG_INFO = NO;
+				MTL_FAST_MATH = YES;
+				PRODUCT_NAME = "$(TARGET_NAME)";
+				SDKROOT = iphoneos;
+				SWIFT_COMPILATION_MODE = wholemodule;
+				SWIFT_EMIT_LOC_STRINGS = NO;
+				SWIFT_OPTIMIZATION_LEVEL = "-O";
+				SWIFT_STRICT_CONCURRENCY = complete;
+				SWIFT_VERSION = 6.0;
+			};
+			name = Staging;
+		};
+		F8D8024461EFE77137E2EB85 /* Staging */ = {
+			isa = XCBuildConfiguration;
+			buildSettings = {
+				API_BASE_URL = "https://api-staging.example.com";
+				ASSETCATALOG_COMPILER_APPICON_NAME = AppIcon;
+				CODE_SIGN_IDENTITY = "iPhone Developer";
+				CODE_SIGN_STYLE = Automatic;
+				CURRENT_PROJECT_VERSION = 1;
+				ENABLE_TESTABILITY = NO;
+				ENVIRONMENT_NAME = staging;
+				INFOPLIST_FILE = MyApp/App/Resources/Info.plist;
+				LD_RUNPATH_SEARCH_PATHS = (
+					"$(inherited)",
+					"@executable_path/Frameworks",
+				);
+				MARKETING_VERSION = 1.0;
+				PRODUCT_BUNDLE_IDENTIFIER = com.example.myapp;
+				SDKROOT = iphoneos;
+				TARGETED_DEVICE_FAMILY = 1;
+				USES_STUB_BACKEND = NO;
+			};
+			name = Staging;
+		};
+/* End XCBuildConfiguration section */
+
+/* Begin XCConfigurationList section */
+		46AE2DEEF0ACBEB8BC36F81F /* Build configuration list for PBXProject "MyApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				53FBB739A03DFDED333E0DA1 /* Debug */,
+				D1199B124EE5FBBDFDAEFF0A /* Release */,
+				DB42643374008CC98182C740 /* Staging */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		A4FAA3409601C5ECB54DBC85 /* Build configuration list for PBXNativeTarget "MyApp" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				866294BBCF218BA78F2419A4 /* Debug */,
+				CD8095825CE070DE54C1A347 /* Release */,
+				F8D8024461EFE77137E2EB85 /* Staging */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+		D429AD3ADAE8B88C933B242D /* Build configuration list for PBXNativeTarget "MyAppTests" */ = {
+			isa = XCConfigurationList;
+			buildConfigurations = (
+				CDB2FE40F7F443040D6C7847 /* Debug */,
+				3BC9F2FE6F93BE35F7549703 /* Release */,
+				5C288C80FE2A87F6538F76BD /* Staging */,
+			);
+			defaultConfigurationIsVisible = 0;
+			defaultConfigurationName = Debug;
+		};
+/* End XCConfigurationList section */
+
+/* Begin XCRemoteSwiftPackageReference section */
+		0E7CB82C4FD5F938FB901A0B /* XCRemoteSwiftPackageReference "KVLoggingKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/khanhVu-ops/KVLoggingKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.1.0;
+			};
+		};
+		221F31B185451383CA528111 /* XCRemoteSwiftPackageReference "KVRouter" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/khanhVu-ops/KVRouter.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 3.5.0;
+			};
+		};
+		492D02879679FC54E8DD6C9E /* XCRemoteSwiftPackageReference "KVDIKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/khanhVu-ops/KVDIKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+		8580F90DCD9B46802C2CEF8B /* XCRemoteSwiftPackageReference "KVToastKit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/khanhVu-ops/KVToastKit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 1.0.0;
+			};
+		};
+		A815E48A0F698FFCF4E7BF4B /* XCRemoteSwiftPackageReference "KVNetworkit" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/khanhVu-ops/KVNetworkit.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 2.0.0;
+			};
+		};
+		C96B891F6F81D36321442E6E /* XCRemoteSwiftPackageReference "Kingfisher" */ = {
+			isa = XCRemoteSwiftPackageReference;
+			repositoryURL = "https://github.com/onevcat/Kingfisher.git";
+			requirement = {
+				kind = upToNextMajorVersion;
+				minimumVersion = 8.8.1;
+			};
+		};
+/* End XCRemoteSwiftPackageReference section */
+
+/* Begin XCSwiftPackageProductDependency section */
+		0D4528BBB4B88C5C16DF4062 /* KVRouterKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 221F31B185451383CA528111 /* XCRemoteSwiftPackageReference "KVRouter" */;
+			productName = KVRouterKit;
+		};
+		207C311EC95B7120BB36749B /* KVNetworkit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A815E48A0F698FFCF4E7BF4B /* XCRemoteSwiftPackageReference "KVNetworkit" */;
+			productName = KVNetworkit;
+		};
+		226D1566F6D934B11A4B40CC /* KVLoggingNetwork */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E7CB82C4FD5F938FB901A0B /* XCRemoteSwiftPackageReference "KVLoggingKit" */;
+			productName = KVLoggingNetwork;
+		};
+		39CF97414C4EDC4827905336 /* KVLoggingConsole */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E7CB82C4FD5F938FB901A0B /* XCRemoteSwiftPackageReference "KVLoggingKit" */;
+			productName = KVLoggingConsole;
+		};
+		7420F40E424B988B6559F8DF /* KVLoggingSwiftUI */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E7CB82C4FD5F938FB901A0B /* XCRemoteSwiftPackageReference "KVLoggingKit" */;
+			productName = KVLoggingSwiftUI;
+		};
+		92ED8174DF827EE274D75739 /* KVLoggingSecurity */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E7CB82C4FD5F938FB901A0B /* XCRemoteSwiftPackageReference "KVLoggingKit" */;
+			productName = KVLoggingSecurity;
+		};
+		BB6000ED13811484FF3B7EDA /* KVLoggingLocal */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E7CB82C4FD5F938FB901A0B /* XCRemoteSwiftPackageReference "KVLoggingKit" */;
+			productName = KVLoggingLocal;
+		};
+		C79FC9EC76B472635D357174 /* KVRouterTesting */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 221F31B185451383CA528111 /* XCRemoteSwiftPackageReference "KVRouter" */;
+			productName = KVRouterTesting;
+		};
+		C86C44B1BD0AE7833F03F5A3 /* KVToastKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 8580F90DCD9B46802C2CEF8B /* XCRemoteSwiftPackageReference "KVToastKit" */;
+			productName = KVToastKit;
+		};
+		CF820838058B66401E7C7046 /* KVNetworkit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = A815E48A0F698FFCF4E7BF4B /* XCRemoteSwiftPackageReference "KVNetworkit" */;
+			productName = KVNetworkit;
+		};
+		EB28E05B459727BDB4DE78F5 /* Kingfisher */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = C96B891F6F81D36321442E6E /* XCRemoteSwiftPackageReference "Kingfisher" */;
+			productName = Kingfisher;
+		};
+		F09A24D3327C33C244435875 /* KVRouterCore */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 221F31B185451383CA528111 /* XCRemoteSwiftPackageReference "KVRouter" */;
+			productName = KVRouterCore;
+		};
+		F8F564B0DA42584AB001081C /* KVLoggingKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 0E7CB82C4FD5F938FB901A0B /* XCRemoteSwiftPackageReference "KVLoggingKit" */;
+			productName = KVLoggingKit;
+		};
+		FBE93257208E6601DE1C06C6 /* KVDIKit */ = {
+			isa = XCSwiftPackageProductDependency;
+			package = 492D02879679FC54E8DD6C9E /* XCRemoteSwiftPackageReference "KVDIKit" */;
+			productName = KVDIKit;
+		};
+/* End XCSwiftPackageProductDependency section */
+	};
+	rootObject = D20D8C134AF0630A2765B38B /* Project object */;
+}

@@ -43,16 +43,17 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
-# Tầng nằm trong folder mang tên target (`name:` của project.yml) — xem check-arch.sh.
-app="$(awk '/^name:/ { print $2; exit }' project.yml)"
+# Tầng nằm trong folder mang tên target (= tên `.xcodeproj`) — xem check-arch.sh.
+app="$(basename "$(ls -d ./*.xcodeproj 2>/dev/null | head -1)" .xcodeproj)"
 cd "$app" || exit 1
 
 STRINGS_DIR="App/Resources"
 SOURCE_STRINGS="$STRINGS_DIR/en.lproj/Localizable.strings"
 BASELINE="../tools/l10n-baseline.txt"
 
-# 19 ngôn ngữ, đúng danh sách Localizations của project. XcodeGen suy `knownRegions` từ
-# chính các thư mục `.lproj`, nên thêm một ngôn ngữ là tạo thêm một thư mục.
+# 19 ngôn ngữ, đúng danh sách Localizations của project. Thêm một ngôn ngữ là ba chỗ:
+# thư mục `.lproj`, dòng ở đây, và `knownRegions` trong project.pbxproj (Xcode →
+# Project → Info → Localizations) — synchronized folder không tự suy danh sách đó.
 LANGUAGES="en ar zh-Hans zh-Hant nl fr de hi id it ja ko pt-BR pt-PT ru es th tr vi"
 
 failures=0

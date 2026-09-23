@@ -7,14 +7,17 @@
 #   1) fastlane/asc-api-key.json   ← ~/secrets/fastlane/asc-api-key.json  (DÙNG CHUNG mọi app)
 #   2) fastlane/signing.properties ← ~/secrets/fastlane/signing.properties (RIÊNG từng app)
 #
-# BA KHÁC BIỆT so với các app cũ, vì repo này là app một target + XcodeGen:
+# HAI KHÁC BIỆT so với các app cũ:
 #
 #   1. Không có CocoaPods, không có .xcworkspace. `build_app` nhận `project:`.
-#   2. `.xcodeproj` **được sinh ra và đã gitignore** — checkout của CI không có nó.
-#      Nên mọi lane chạy `xcodegen generate` trước. Quên bước này thì lỗi hiện ra
-#      là "does not exist", không phải "thiếu xcodegen", nên nó được kiểm tường minh.
-#   3. Version đọc từ `project.yml` (nguồn duy nhất), không phải project.pbxproj —
-#      pbxproj là sản phẩm sinh ra, đọc nó là đọc cái bóng.
+#   2. **Build number tự tăng, marketing version thì không.**
+#      - `MARKETING_VERSION` (1.0, 1.1, 1.2…) sửa tay trong Xcode → target → General
+#        → Version, rồi commit. Lane đọc nó từ project.pbxproj.
+#      - `CURRENT_PROJECT_VERSION` do lane quyết định lúc build và truyền qua xcargs,
+#        **không ghi lại vào project**: lane store lấy build mới nhất trên TestFlight
+#        + 1 (không bao giờ trùng số App Store Connect đã có), lane nội bộ dùng
+#        timestamp. Nhờ vậy CI không đẻ ra commit "bump build" và hai người build
+#        cùng lúc không giẫm lên nhau.
 #
 # Chạy local (đứng ở gốc repo):
 #   fastlane ios build_only   # build .ipa đã ký, không upload
@@ -26,7 +29,6 @@ require "json"
 require "fileutils"
 require "net/http"
 require "uri"
-require "yaml"
 
 # ============================================================================
 # CONFIG PER-APP — init-base.sh đã thay tên/bundle id; sửa tay khi cần đổi thêm.
@@ -121,17 +123,34 @@ def gha_run_url
   "#{ENV['GITHUB_SERVER_URL']}/#{ENV['GITHUB_REPOSITORY']}/actions/runs/#{ENV['GITHUB_RUN_ID']}"
 end
 
-# Version đọc từ project.yml — nguồn duy nhất. pbxproj là sản phẩm sinh ra từ đây,
-# và nó không có trong git, nên đọc nó trên CI là đọc một file có thể chưa tồn tại.
-def project_versions
-  spec = File.join(project_root, "project.yml")
-  return ["?", "?"] unless File.exist?(spec)
-  yaml = YAML.load_file(spec) || {}
-  base = yaml.dig("settings", "base") || {}
-  [base["MARKETING_VERSION"].to_s, base["CURRENT_PROJECT_VERSION"].to_s].map { |v| v.empty? ? "?" : v }
-rescue => e
-  UI.error("Không đọc được version từ project.yml: #{e.message}")
-  ["?", "?"]
+# Marketing version đọc thẳng từ project.pbxproj. Mọi configuration của target phải
+# cùng một số — hai số khác nhau nghĩa là ai đó sửa Version khi đang chọn một
+# configuration trong Xcode, và bản Release sẽ ship một số khác bản QA đã thử.
+def marketing_version
+  pbx = File.join(project_root, XCODEPROJ, "project.pbxproj")
+  versions = File.read(pbx).scan(/MARKETING_VERSION = "?([^";]+)"?;/).flatten.uniq
+  UI.user_error!("Không thấy MARKETING_VERSION trong #{pbx}") if versions.empty?
+  UI.user_error!("MARKETING_VERSION không đồng nhất giữa các configuration: #{versions.join(', ')}") if versions.size > 1
+  versions.first
+end
+
+# Build number của lần build này — đặt trong build_signed_ipa, đọc lại ở notify.
+def build_number
+  @build_number || "?"
+end
+
+# Lane store: build mới nhất trên TestFlight (mọi version) + 1. App Store Connect từ
+# chối số đã dùng, nên lấy từ chính nó là cách duy nhất không bao giờ trùng — kể cả
+# khi có người upload bằng tay từ Xcode.
+def next_store_build_number(api_key)
+  latest_testflight_build_number(api_key: api_key, app_identifier: APP_IDENTIFIER,
+                                 initial_build_number: 0).to_i + 1
+end
+
+# Lane nội bộ (ad-hoc, build_only): không có số nào trên App Store Connect để so,
+# nên dùng thời điểm build — tăng dần, và đọc ra được bản nào build lúc nào.
+def next_internal_build_number
+  Time.now.strftime("%y%m%d%H%M")
 end
 
 # Release notes cho TestFlight ("What to Test"). Một file: fastlane/release_notes.txt.
@@ -145,7 +164,7 @@ def read_testflight_changelog
 end
 
 def notify_success(lane:, extra: {})
-  version, build = project_versions
+  version, build = marketing_version, build_number
   if ENV["GITHUB_ACTIONS"] == "true"
     puts "::notice title=iOS build success::v#{version} (build #{build}) · lane #{lane}"
     summary = ENV["GITHUB_STEP_SUMMARY"]
@@ -239,19 +258,6 @@ def dist_upload(base, cookie, app_id, ipa_path, note)
 end
 
 platform :ios do
-
-  # ---- Sinh project. Bước riêng của repo này. ----
-  # `.xcodeproj` gitignore nên checkout của CI KHÔNG có nó. Kiểm xcodegen trước và
-  # báo đúng nguyên nhân, thay vì để xcodebuild báo "project does not exist".
-  def generate_project
-    Dir.chdir(project_root) do
-      unless system("command -v xcodegen >/dev/null 2>&1")
-        UI.user_error!("Thiếu xcodegen (brew install xcodegen). Repo này sinh .xcodeproj từ project.yml.")
-      end
-      sh("xcodegen generate --quiet")
-    end
-    UI.success("✓ Đã sinh #{XCODEPROJ} từ project.yml")
-  end
 
   # ---- App Store Connect API key (dùng chung mọi app) ----
   def asc_api_key
@@ -356,9 +362,10 @@ platform :ios do
     "#{exception.message}".match?(/errSecInternalComponent|unable to build chain to self-signed root|could not be found in the keychain|errSecItemNotFound|Sec(Keychain|Trust)/i)
   end
 
-  def build_signed_ipa(adhoc: false, bundle_id: APP_IDENTIFIER)
-    generate_project
+  def build_signed_ipa(build_number:, adhoc: false, bundle_id: APP_IDENTIFIER)
+    @build_number = build_number.to_s
     s = setup_signing(adhoc: adhoc, app_identifier: bundle_id)
+    UI.message("Version #{marketing_version} (build #{@build_number})")
 
     UI.message("Bundle ID dùng để build: #{bundle_id} (#{adhoc ? 'ad-hoc' : 'store'})")
     update_code_signing_settings(
@@ -382,7 +389,9 @@ platform :ios do
         export_method: adhoc ? "ad-hoc" : "app-store",
         output_directory: OUTPUT_DIR,
         clean: true,
-        xcargs: "-skipMacroValidation -skipPackagePluginValidation",
+        # CURRENT_PROJECT_VERSION qua xcargs: Info.plist tham chiếu $(CURRENT_PROJECT_VERSION),
+        # nên số này vào bundle mà project.pbxproj trong git không đổi.
+        xcargs: "-skipMacroValidation -skipPackagePluginValidation CURRENT_PROJECT_VERSION=#{@build_number}",
         export_options: {
           signingStyle: "manual",
           provisioningProfiles: { bundle_id => s[:profile_name] }
@@ -406,14 +415,14 @@ platform :ios do
 
   desc "Build .ipa đã ký, KHÔNG upload — verify ký + build OK"
   lane :build_only do
-    build_signed_ipa
+    build_signed_ipa(build_number: next_internal_build_number)
     UI.success("✅ IPA đã build & ký xong trong #{OUTPUT_DIR}")
   end
 
-  desc "Build + upload lên TestFlight (dùng version trong project.yml)"
+  desc "Build + upload lên TestFlight (version từ project, build = TestFlight mới nhất + 1)"
   lane :beta do
     api_key = asc_api_key
-    build_signed_ipa
+    build_signed_ipa(build_number: next_store_build_number(api_key))
     upload_to_testflight(api_key: api_key, app_identifier: APP_IDENTIFIER,
                          skip_waiting_for_build_processing: true,
                          changelog: read_testflight_changelog)
@@ -434,7 +443,7 @@ platform :ios do
     note = read_testflight_changelog.to_s.strip if note.empty?
     note = `git -C '#{project_root}' log -1 --pretty=%h\\ %s 2>/dev/null`.strip if note.empty?
 
-    build_signed_ipa(adhoc: true, bundle_id: WEB_TEST_IDENTIFIER)
+    build_signed_ipa(build_number: next_internal_build_number, adhoc: true, bundle_id: WEB_TEST_IDENTIFIER)
     ipa = lane_context[SharedValues::IPA_OUTPUT_PATH]
     UI.user_error!("Không tìm thấy .ipa sau build.") unless ipa && File.exist?(ipa)
 
@@ -450,7 +459,7 @@ platform :ios do
   desc "Build + đẩy App Store (không tự submit review)"
   lane :release do
     api_key = asc_api_key
-    build_signed_ipa
+    build_signed_ipa(build_number: next_store_build_number(api_key))
     upload_to_app_store(
       api_key: api_key, app_identifier: APP_IDENTIFIER,
       submit_for_review: false, automatic_release: false,

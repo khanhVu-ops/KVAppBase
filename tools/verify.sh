@@ -78,16 +78,8 @@ step "Cấu hình VTMonetSDK (ads + IAP)"
 # **cả** cấu hình ads, và tầng app không log gì cả.
 ./tools/check-monet-config.sh || die "Cấu hình ads/IAP sai"
 
-step "Sinh lại project (XcodeGen)"
-if command -v xcodegen >/dev/null; then
-    xcodegen generate --quiet || die "xcodegen generate thất bại"
-    echo "  project đã sinh lại"
-else
-    echo "  xcodegen chưa cài — bỏ qua (brew install xcodegen)"
-fi
-
 project="$(ls -d ./*.xcodeproj 2>/dev/null | head -1)"
-[ -n "$project" ] || die "Không thấy .xcodeproj — chạy xcodegen generate"
+[ -n "$project" ] || die "Không thấy .xcodeproj ở gốc repo"
 scheme="$(basename "$project" .xcodeproj)"
 
 step "Build + test"

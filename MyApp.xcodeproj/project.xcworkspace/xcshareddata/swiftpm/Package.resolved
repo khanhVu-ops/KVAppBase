@@ -1,0 +1,69 @@
+{
+  "originHash" : "cf86127768840df777dc67f1c6829687bd72e218e3c50cf206a724e0b760d3fe",
+  "pins" : [
+    {
+      "identity" : "kingfisher",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/onevcat/Kingfisher.git",
+      "state" : {
+        "revision" : "410984bf301f4fa224fe56277b3f8672cc465c79",
+        "version" : "8.11.0"
+      }
+    },
+    {
+      "identity" : "kvdikit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/khanhVu-ops/KVDIKit.git",
+      "state" : {
+        "revision" : "00288e7b28a6c9f6b13ef59b08e0cda45471b364",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "kvloggingkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/khanhVu-ops/KVLoggingKit.git",
+      "state" : {
+        "revision" : "873f248a330a42d8f8cdad15b40e119365736844",
+        "version" : "1.1.0"
+      }
+    },
+    {
+      "identity" : "kvnetworkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/khanhVu-ops/KVNetworkit.git",
+      "state" : {
+        "revision" : "b048ef9fe20b859e621688bda28ada8ac94cf1b9",
+        "version" : "2.0.0"
+      }
+    },
+    {
+      "identity" : "kvrouter",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/khanhVu-ops/KVRouter.git",
+      "state" : {
+        "revision" : "e9c45b9f9ef3216c57e1cfd98a1047ab0aec6fc6",
+        "version" : "3.5.0"
+      }
+    },
+    {
+      "identity" : "kvtoastkit",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/khanhVu-ops/KVToastKit.git",
+      "state" : {
+        "revision" : "7c53a573b5d9e0eeee301be924f26ee1adb8ffc3",
+        "version" : "1.0.0"
+      }
+    },
+    {
+      "identity" : "swiftui-introspect",
+      "kind" : "remoteSourceControl",
+      "location" : "https://github.com/siteline/swiftui-introspect",
+      "state" : {
+        "revision" : "26986a57e31c813f98262ddb62d4b07d40008535",
+        "version" : "26.0.1"
+      }
+    }
+  ],
+  "version" : 3
+}

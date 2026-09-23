@@ -10,8 +10,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 check_l10n="$PWD/tools/check-l10n.sh"
 
-# Tầng nằm trong folder mang tên target (`name:` của project.yml) — xem check-arch.sh.
-app="$(awk '/^name:/ { print $2; exit }' project.yml)"
+# Tầng nằm trong folder mang tên target (= tên `.xcodeproj`) — xem check-arch.sh.
+app="$(basename "$(ls -d ./*.xcodeproj 2>/dev/null | head -1)" .xcodeproj)"
 cd "$app" || exit 1
 
 SOURCE_STRINGS="App/Resources/en.lproj/Localizable.strings"

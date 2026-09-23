@@ -76,6 +76,6 @@ PY
 
 if [ "$CREATED" = "1" ]; then
     echo "⚠️  plist vừa được tạo mới — kiểm lại nó đã nằm trong target chưa"
-    echo "   (XcodeGen: chạy lại xcodegen; Xcode: Build Phases → Copy Bundle Resources)"
+    echo "   (nằm trong folder source thì synchronized folder tự nhận; ngoài đó thì Xcode → Target Membership)"
 fi
 echo "⚠️  toàn bộ ad unit là ID test của Google — đừng build release bằng config này"

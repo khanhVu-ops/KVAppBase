@@ -30,11 +30,7 @@ jobs:
       - name: Đảm bảo có Metal Toolchain
         run: xcrun -sdk iphoneos metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
 
-      - name: Cài xcodegen nếu thiếu
-        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
-
-      # verify.sh tự lo: 10 luật kiến trúc → 11 self-test → localization →
-      # xcodegen → build + test. Nó cũng tự boot simulator và retry đúng một lần
+      # verify.sh tự lo: luật kiến trúc → self-test → localization → build + test. Nó cũng tự boot simulator và retry đúng một lần
       # khi runner chết trước khi test runner nối được.
       - name: verify.sh
         run: ./tools/verify.sh

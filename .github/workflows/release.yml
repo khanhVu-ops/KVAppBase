@@ -42,11 +42,6 @@ jobs:
       - name: Đảm bảo có Metal Toolchain
         run: xcrun -sdk iphoneos metal --version >/dev/null 2>&1 || xcodebuild -downloadComponent MetalToolchain
 
-      # Repo này sinh .xcodeproj từ project.yml (đã gitignore), nên runner bắt buộc
-      # có xcodegen — fastlane cũng kiểm lại và báo rõ nếu thiếu.
-      - name: Cài xcodegen nếu thiếu
-        run: command -v xcodegen >/dev/null 2>&1 || brew install xcodegen
-
       # Secrets bền vững NGOÀI checkout, copy vào lúc build:
       #   ~/secrets/fastlane/asc-api-key.json    (DÙNG CHUNG mọi app)
       #   ~/secrets/fastlane/signing.properties  (RIÊNG app này) + .p12 + .mobileprovision

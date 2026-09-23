@@ -36,23 +36,28 @@ skill `ios-l10n` trong kit.
 ./tools/verify.sh
 ```
 
-12 luật → self-test → l10n → xcodegen → build + test.
-
-File `.swift` **mới** thì hook `PostToolUse` trong `.claude/settings.json` đã
-`xcodegen generate` giúp (qua `tools/xcodegen-if-needed.sh`). **Di chuyển hoặc xoá**
-file thì vẫn phải tự chạy — một app target không tự phát hiện, và triệu chứng là
-"code có đó mà compiler bảo không tìm thấy".
+13 luật → self-test → l10n → build + test.
 
 Sửa `check-arch.sh` thì chạy `check-arch-selftest.sh`. Một luật im lặng ngừng
 khớp còn tệ hơn không có luật, vì dấu tick xanh lúc đó chứng nhận điều ngược lại.
 
-Đừng sửa `MyApp.xcodeproj` bằng tay — nó được sinh ra và đã gitignore.
+## Project — không có XcodeGen
+
+`MyApp.xcodeproj` được commit và là nguồn thật. `MyApp/` và `MyAppTests/` là
+**synchronized folder** (Xcode 16+): file mới/xoá/di chuyển trong đó tự vào target,
+không cần làm gì với project. Luật 13 fail nếu chúng bị đổi về group thường.
+
+Sửa `project.pbxproj` bằng tay chỉ khi không có cách nào khác — và luôn
+`plutil -lint` sau đó. Package, configuration, capability: thêm trong Xcode.
+
+Version: `MARKETING_VERSION` (1.0, 1.1…) ở build settings **của target**, sửa tay rồi
+commit. Build number fastlane tự tăng lúc build, không ghi lại vào project.
 
 ## Cây folder
 
-Mọi source nằm trong `MyApp/` (tên target, `name:` của `project.yml`), test trong
-`MyAppTests/`; `init-base.sh` đổi cả hai sang tên module. Script trong `tools/` đọc
-tên folder từ `project.yml`, nên đừng viết cứng `MyApp/` vào đó.
+Mọi source nằm trong `MyApp/` (trùng tên `.xcodeproj` và target), test trong
+`MyAppTests/`; `init-base.sh` đổi cả ba sang tên module. Script trong `tools/` đọc
+tên folder từ tên `.xcodeproj`, nên đừng viết cứng `MyApp/` vào đó.
 
 Asset có **một** catalog: `MyApp/App/Resources/Assets.xcassets` — màu token nằm
 trong `Colors/`. Đừng tạo catalog thứ hai.
@@ -66,5 +71,5 @@ trong `Colors/`. Đừng tạo catalog thứ hai.
 - `USES_STUB_BACKEND: YES` chỉ đúng cho Debug của template, để nó chạy được ngay
   khi chưa có backend.
 - `API_BASE_URL` / `USES_STUB_BACKEND` chỉ được đọc ở `Data/Network/AppEnvironment+API.swift`.
-  App tool (init-base không cờ) xoá `Data/` rồi gỡ hai key khỏi `project.yml` và
+  App tool (init-base không cờ) xoá `Data/` rồi gỡ hai key khỏi build settings và
   `Info.plist` — đọc chúng ở chỗ khác là app tool assert lúc launch.

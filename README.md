@@ -15,17 +15,18 @@ là template. Đừng xoá marker.
 ## Chạy thử
 
 ```bash
-xcodegen generate
 open MyApp.xcodeproj
 ```
 
-`xcodegen generate` phải chạy lại sau khi thêm hoặc di chuyển **bất kỳ** file
-nào — đây là một app target, nên không có SPM tự phát hiện file mới.
+Cần Xcode 16 trở lên. `MyApp/` và `MyAppTests/` là **synchronized folder**: file
+thêm, xoá, di chuyển trong đó tự vào target, không phải kéo vào Xcode — và vì thế
+`project.pbxproj` gần như không đổi khi thêm file, nên commit nó không sinh conflict.
+Luật 13 của `check-arch.sh` canh để không ai lỡ tay "Convert to Group".
 
 Hoặc kiểm tất cả bằng một lệnh:
 
 ```bash
-./tools/verify.sh          # luật kiến trúc → build module → test → build app
+./tools/verify.sh          # luật kiến trúc → localization → build → test
 ```
 
 ## Có gì trong này
@@ -68,7 +69,7 @@ cùng module thấy nhau không cần `import`. `tools/check-arch.sh` là thứ 
 và nó suy luật từ chính source — đọc tên type khai báo dưới `Data/` rồi tìm chúng
 ở nơi không được biết, nên không cần danh sách bảo trì tay.
 
-`tools/check-arch-selftest.sh` chứng minh 12 luật đó **vẫn bắt được vi phạm**: nó
+`tools/check-arch-selftest.sh` chứng minh 13 luật đó **vẫn bắt được vi phạm**: nó
 tạo một vi phạm thật cho từng luật rồi kiểm tra script có fail. Một luật im lặng
 ngừng khớp còn tệ hơn không có luật.
 
@@ -97,9 +98,8 @@ xem `ios-architecture/references/ios16.md`.
 ## Lệnh
 
 ```bash
-xcodegen generate                  # sau khi thêm/di chuyển BẤT KỲ file nào
-./tools/check-arch.sh              # 12 luật phân tầng
-./tools/check-arch-selftest.sh     # chứng minh 12 luật đó còn hiệu lực
+./tools/check-arch.sh              # 13 luật phân tầng
+./tools/check-arch-selftest.sh     # chứng minh 13 luật đó còn hiệu lực
 ./tools/check-l10n.sh              # text mới đã dịch đủ 19 ngôn ngữ chưa
 ./tools/verify.sh                  # tất cả + build + test
 ```
@@ -121,12 +121,17 @@ fastlane ios web_test     # ad-hoc → App Distribution nội bộ (var-meta)
 fastlane ios release      # App Store, không tự submit review
 ```
 
-Khác các app CocoaPods của team ở ba điểm, đều vì repo này là một target + XcodeGen:
-mọi lane `xcodegen generate` trước (`.xcodeproj` gitignore, checkout của CI không có
-nó), `build_app` nhận `project:` chứ không phải `workspace:`, và version đọc từ
-`project.yml` — `MARKETING_VERSION` + `CURRENT_PROJECT_VERSION` là **nguồn duy nhất**,
-`Info.plist` chỉ tham chiếu chúng. fastlane không tự tăng version: sửa `project.yml`
-rồi commit, để số trên TestFlight luôn truy ngược được về một commit.
+Không có CocoaPods nên `build_app` nhận `project:` chứ không phải `workspace:`.
+
+**Version:** `Info.plist` chỉ tham chiếu `$(MARKETING_VERSION)` và
+`$(CURRENT_PROJECT_VERSION)`, nên hai build setting đó của target là nguồn duy nhất.
+
+- **Marketing version** (`1.0`, `1.1`, `1.2`…) sửa tay: Xcode → target → General →
+  Version, rồi commit. Mọi configuration phải cùng một số — fastlane fail nếu lệch.
+- **Build number tự tăng**, không sửa tay: lane `beta`/`release` lấy build mới nhất
+  trên TestFlight + 1; lane `build_only`/`web_test` dùng timestamp (`yyMMddHHmm`). Số
+  được truyền qua `xcargs` lúc build, **không ghi lại vào project** — CI không đẻ ra
+  commit "bump build", và số `1` trong project chỉ là giá trị cho build local.
 
 Secret nằm ngoài repo, workflow copy vào lúc build rồi xoá (kể cả khi build đỏ):
 `~/secrets/fastlane/asc-api-key.json` (dùng chung mọi app) và
@@ -145,8 +150,9 @@ thì diff/merge đọc được, hệ dịch thuê ngoài nào cũng nhận, và
 (catalog thì bị compiler bóc chuỗi vào rồi đóng dấu `stale` lên đúng những key đang dùng
 nhiều nhất). Đánh đổi: không có cột State, và plural cần `.stringsdict` riêng.
 
-XcodeGen suy `knownRegions` từ chính các thư mục `.lproj`, nên thêm một ngôn ngữ là tạo
-thêm một thư mục — không có chỗ thứ hai để lệch.
+Thêm một ngôn ngữ là ba chỗ: thư mục `.lproj`, danh sách `LANGUAGES` trong
+`tools/check-l10n.sh`, và Localizations của project (Xcode → Project → Info) — synchronized
+folder copy `.lproj` vào bundle nhưng không tự thêm nó vào `knownRegions`.
 
 Luật: **text mới phải dịch đủ 19 ngôn ngữ ngay lúc thêm.** `tools/check-l10n.sh` bắt
 chuỗi user-facing không đi qua catalog và chuỗi thiếu bản dịch; nợ có sẵn của template
@@ -154,8 +160,19 @@ nằm trong `tools/l10n-baseline.txt` và danh sách đó **chỉ được co l�
 string, và vì sao text xuyên tầng phải mang `LocalizedStringResource`: xem skill
 `ios-l10n`.
 
-`tools/xcodegen-if-needed.sh` lo giúp trường hợp hay quên nhất: `.claude/settings.json`
-gọi nó như `PostToolUse` hook, và nó `xcodegen generate` khi có file `.swift` **mới**,
-im lặng khi chỉ là một lần sửa. Di chuyển hay xoá file thì vẫn phải tự chạy.
+## Project
 
-Đừng sửa `MyApp.xcodeproj` bằng tay — nó được sinh ra và đã gitignore.
+`MyApp.xcodeproj` được commit và sửa bằng Xcode như mọi project khác — thêm package,
+configuration, capability đều trong Xcode. Vài build setting có lý do không nhìn thấy
+từ Xcode, ghi lại ở đây vì `project.pbxproj` không chứa được comment:
+
+- `SWIFT_STRICT_CONCURRENCY = complete` — lỗi Sendable thành lỗi build thay vì crash
+  lúc tải cao.
+- `SWIFT_EMIT_LOC_STRINGS = NO` — bật thì mỗi lần build compiler bóc mọi literal trong
+  `Text`/`Button` vào catalog ở trạng thái chưa dịch, làm bẩn đúng thứ `check-l10n.sh`
+  vừa kiểm sạch.
+- `ENABLE_TESTABILITY` chỉ `YES` ở Debug — cần cho `@testable import`, không nên ship.
+- `API_BASE_URL` / `ENVIRONMENT_NAME` / `USES_STUB_BACKEND` là build setting riêng của
+  target, theo từng configuration; `Info.plist` đưa chúng vào bundle.
+- Ảnh từ URL đi qua Kingfisher, không dùng `AsyncImage`: nó không cache xuống đĩa,
+  không downsample, và tải lại mỗi lần cell cuộn qua.

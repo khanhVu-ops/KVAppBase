@@ -1,7 +1,7 @@
 import Foundation
 
-/// Build-time configuration, read from the Info.plist keys that `project.yml`
-/// fills in per configuration.
+/// Build-time configuration, read from the Info.plist keys that the target's
+/// build settings fill in per configuration.
 ///
 /// Only what every app has lives here. The backend half — `apiBaseURL` and
 /// `usesStubBackend` — is in `Data/Network/AppEnvironment+API.swift`, so an app

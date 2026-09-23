@@ -13,8 +13,8 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 check_arch="$PWD/tools/check-arch.sh"
 
-# Tầng nằm trong folder mang tên target (`name:` của project.yml) — xem check-arch.sh.
-app="$(awk '/^name:/ { print $2; exit }' project.yml)"
+# Tầng nằm trong folder mang tên target (= tên `.xcodeproj`) — xem check-arch.sh.
+app="$(basename "$(ls -d ./*.xcodeproj 2>/dev/null | head -1)" .xcodeproj)"
 cd "$app" || exit 1
 
 pass_count=0 fail_count=0
@@ -227,6 +227,24 @@ SWIFT
     rm -f DesignSystem/Components/__ProbeSheetHost.swift
 }
 probe_sheet
+
+# Luật 13: đổi folder source về group thường ngay trong pbxproj, rồi trả lại.
+probe_synced() {
+    local pbx
+    pbx="$(ls -d ../*.xcodeproj | head -1)/project.pbxproj"
+    cp "$pbx" "$tmp/pbxproj"
+    awk -v d="/* $app */ = {" 'index($0, d) { print; getline; sub(/PBXFileSystemSynchronizedRootGroup/, "PBXGroup") } { print }' \
+        "$tmp/pbxproj" > "$pbx"
+    if "$check_arch" >/dev/null 2>&1; then
+        printf '\033[31m✗\033[0m 13 · Folder source thành group thường — KHÔNG bị bắt\n'
+        fail_count=$((fail_count + 1))
+    else
+        printf '\033[32m✓\033[0m 13 · Folder source thành group thường\n'
+        pass_count=$((pass_count + 1))
+    fi
+    cp "$tmp/pbxproj" "$pbx"
+}
+probe_synced
 
 echo
 if [ "$fail_count" -gt 0 ]; then

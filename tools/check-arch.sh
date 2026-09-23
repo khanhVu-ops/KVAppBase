@@ -19,15 +19,17 @@ set -uo pipefail
 cd "$(dirname "$0")/.."
 self="$PWD/tools/$(basename "$0")"
 
-# Mọi tầng nằm trong một folder mang tên target — `name:` của project.yml — như
+# Mọi tầng nằm trong một folder mang tên target — trùng tên `.xcodeproj` — như
 # một project Xcode bình thường. Đọc tên từ đó chứ không viết cứng `MyApp`: sau
 # init-base folder này là `<Module>/`, và một script tìm `MyApp/` sẽ không thấy
 # gì để kiểm rồi báo xanh cả loạt.
-app="$(awk '/^name:/ { print $2; exit }' project.yml)"
+project="$(ls -d ./*.xcodeproj 2>/dev/null | head -1)"
+app="$(basename "$project" .xcodeproj)"
 [ -n "$app" ] && [ -d "$app" ] || {
-    printf '\033[31m✗\033[0m không thấy folder source "%s" (theo name: trong project.yml)\n' "$app"
+    printf '\033[31m✗\033[0m không thấy folder source "%s" (theo tên .xcodeproj)\n' "$app"
     exit 1
 }
+pbxproj="$PWD/$project/project.pbxproj"
 cd "$app"
 
 failures=0
@@ -417,6 +419,29 @@ if [ -n "$sheet_report" ]; then
         "hoặc tự xếp: .fixedSize → .sheetFitHeight() → .sheetDragIndicator() → .sheetBackground(...)"
 else
     pass "Sheet đi qua .sheet và có nền presentation"
+fi
+
+# ---------------------------------------------------------------------------
+# 13. Folder source và folder test là synchronized folder của Xcode.
+#     Cả repo dựa trên điều này: file mới trong `MyApp/` tự vào target, không ai
+#     phải kéo vào Xcode, và agent tạo file là xong. Một cú "Convert to Group"
+#     trong Xcode biến folder về group kiểu cũ — build vẫn xanh với file đang có,
+#     và file tạo sau đó lặng lẽ **không** được compile. Triệu chứng là "code có
+#     đó mà compiler bảo không tìm thấy", cách xa nguyên nhân cả tuần.
+# ---------------------------------------------------------------------------
+synced=""
+for dir in "$app" "${app}Tests"; do
+    [ -d "../$dir" ] || continue
+    grep -qE "/\* $dir \*/ = \{" "$pbxproj" || { synced="$synced$dir: không có trong project"$'\n'; continue; }
+    awk -v d="/* $dir */ = {" 'index($0, d) { getline; print; exit }' "$pbxproj" \
+        | grep -q 'isa = PBXFileSystemSynchronizedRootGroup' \
+        || synced="$synced$dir: là group thường, không phải synchronized folder"$'\n'
+done
+if [ -n "$synced" ]; then
+    fail "Folder source không còn là synchronized folder" "$synced" \
+        "Xcode → chọn folder → File Inspector → Convert to Folder"
+else
+    pass "$app/ và ${app}Tests/ là synchronized folder"
 fi
 
 echo
