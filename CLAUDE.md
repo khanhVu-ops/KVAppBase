@@ -25,7 +25,7 @@ Không thấy kit ở đó thì hỏi đường dẫn, đừng đoán luật t�
 
 ## Text
 
-App khai 19 ngôn ngữ. **Mọi text mới phải vào cả 19 file `App/Resources/<lang>.lproj/Localizable.strings`,
+App khai 19 ngôn ngữ. **Mọi text mới phải vào cả 19 file `MyApp/App/Resources/<lang>.lproj/Localizable.strings`,
 với bản dịch thật, ngay lúc thêm** — `tools/check-l10n.sh` fail nếu thiếu. Nợ cũ của
 template nằm trong `tools/l10n-baseline.txt`, và file đó chỉ được co lại. Chi tiết:
 skill `ios-l10n` trong kit.
@@ -36,7 +36,7 @@ skill `ios-l10n` trong kit.
 ./tools/verify.sh
 ```
 
-11 luật → 12 self-test → xcodegen → build + test.
+12 luật → self-test → l10n → xcodegen → build + test.
 
 File `.swift` **mới** thì hook `PostToolUse` trong `.claude/settings.json` đã
 `xcodegen generate` giúp (qua `tools/xcodegen-if-needed.sh`). **Di chuyển hoặc xoá**
@@ -48,11 +48,23 @@ khớp còn tệ hơn không có luật, vì dấu tick xanh lúc đó chứng n
 
 Đừng sửa `MyApp.xcodeproj` bằng tay — nó được sinh ra và đã gitignore.
 
+## Cây folder
+
+Mọi source nằm trong `MyApp/` (tên target, `name:` của `project.yml`), test trong
+`MyAppTests/`; `init-base.sh` đổi cả hai sang tên module. Script trong `tools/` đọc
+tên folder từ `project.yml`, nên đừng viết cứng `MyApp/` vào đó.
+
+Asset có **một** catalog: `MyApp/App/Resources/Assets.xcassets` — màu token nằm
+trong `Colors/`. Đừng tạo catalog thứ hai.
+
 ## Riêng cho template
 
 - README.md có khối `<!-- template-only -->`; `init-base.sh` của kit cắt đúng khối
   đó khi copy sang repo app. Giữ marker.
-- Đổi tên hoặc thêm folder tầng ở root thì phải cập nhật README (luật 10 kiểm),
+- Đổi tên hoặc thêm folder tầng (trong `MyApp/` hay ở root) thì phải cập nhật README (luật 10 kiểm),
   và cân nhắc rule/skill nào trong kit đang mô tả cây này.
 - `USES_STUB_BACKEND: YES` chỉ đúng cho Debug của template, để nó chạy được ngay
   khi chưa có backend.
+- `API_BASE_URL` / `USES_STUB_BACKEND` chỉ được đọc ở `Data/Network/AppEnvironment+API.swift`.
+  App tool (init-base không cờ) xoá `Data/` rồi gỡ hai key khỏi `project.yml` và
+  `Info.plist` — đọc chúng ở chỗ khác là app tool assert lúc launch.

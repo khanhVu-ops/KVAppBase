@@ -43,9 +43,13 @@
 set -uo pipefail
 cd "$(dirname "$0")/.."
 
+# Tầng nằm trong folder mang tên target (`name:` của project.yml) — xem check-arch.sh.
+app="$(awk '/^name:/ { print $2; exit }' project.yml)"
+cd "$app" || exit 1
+
 STRINGS_DIR="App/Resources"
 SOURCE_STRINGS="$STRINGS_DIR/en.lproj/Localizable.strings"
-BASELINE="tools/l10n-baseline.txt"
+BASELINE="../tools/l10n-baseline.txt"
 
 # 19 ngôn ngữ, đúng danh sách Localizations của project. XcodeGen suy `knownRegions` từ
 # chính các thư mục `.lproj`, nên thêm một ngôn ngữ là tạo thêm một thư mục.

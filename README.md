@@ -32,9 +32,9 @@ Hoặc kiểm tất cả bằng một lệnh:
 
 Một vertical slice đầy đủ, đã build và test được:
 
-- **`Features/Order`** — list (search, pull-to-refresh, empty, error, offline) và
+- **`MyApp/Features/Order`** — list (search, pull-to-refresh, empty, error, offline) và
   detail (seed từ list hoặc fetch theo id, huỷ đơn có xác nhận).
-- **`Features/Auth`** — sign-in với validate ở use case, `DebouncedField`.
+- **`MyApp/Features/Auth`** — sign-in với validate ở use case, `DebouncedField`.
 - **`DesignSystem/Modifiers`** + **`Components`** — modifier và view dùng chung:
   `onFirstAppear`, `alert(_:onDismiss:)`, `cardStyle`, `dismissKeyboardOnTap`,
   `LoadableContent`, `PrimaryButtonStyle`.
@@ -44,16 +44,21 @@ Một vertical slice đầy đủ, đã build và test được:
 ## Kiến trúc
 
 ```
-Core/           Loadable · AlertState · AppError · AppEnvironment
-Domain/         Entities · Repository protocol · Services (port) · UseCase
-Data/           DTO · Network/{Endpoints,Interceptors} · Mapping · Local · Repositories · Testing
-DI/             mọi KVDependencyKey, và nơi duy nhất
-DesignSystem/   Foundation (token) · Components · Modifiers · Toast · Resources/Tokens.xcassets
-Features/       Auth/ · Order/          một folder là một luồng, không phải một màn
-                mỗi feature có <Name>Route.swift ở gốc folder của nó
-App/            entry · Navigation · Bootstrap · Session · Resources
-Tests/          DomainTests · DataTests · FeatureTests
+MyApp/            mọi source của app, một folder mang tên target
+  Core/           Loadable · AlertState · AppError · AppEnvironment
+  Domain/         Entities · Repository protocol · Services (port) · UseCase
+  Data/           DTO · Network/{Endpoints,Interceptors} · Mapping · Local · Repositories · Testing
+  DI/             mọi KVDependencyKey, và nơi duy nhất
+  DesignSystem/   Foundation (token) · Components · Modifiers · Toast
+  Features/       Auth/ · Order/          một folder là một luồng, không phải một màn
+                  mỗi feature có <Name>Route.swift ở gốc folder của nó
+  App/            entry · Navigation · Bootstrap · Session · Resources
+MyAppTests/       CoreTests · DomainTests · DataTests · FeatureTests
 ```
+
+Asset nằm ở **một** catalog: `MyApp/App/Resources/Assets.xcassets` — `AppIcon`,
+màu token trong `Colors/` (folder không namespace, nên `Color("BrandPrimary")` vẫn
+tìm thấy), và ảnh của màn hình.
 
 Một app target, phân tầng bằng folder. Hướng phụ thuộc chạy Core → Domain → Data
 → DI → DesignSystem → Features → App, không có mũi tên nào quay lại.
@@ -135,7 +140,7 @@ App khai **19 ngôn ngữ**: en (source) · ar · zh-Hans · zh-Hant · nl · fr
 id · it · ja · ko · pt-BR · pt-PT · ru · es · th · tr · vi.
 
 Bảng dịch là **19 file `.strings`**, mỗi ngôn ngữ một thư mục:
-`App/Resources/<lang>.lproj/Localizable.strings`. Không dùng String Catalog — file phẳng
+`MyApp/App/Resources/<lang>.lproj/Localizable.strings`. Không dùng String Catalog — file phẳng
 thì diff/merge đọc được, hệ dịch thuê ngoài nào cũng nhận, và Xcode không tự ghi vào nó
 (catalog thì bị compiler bóc chuỗi vào rồi đóng dấu `stale` lên đúng những key đang dùng
 nhiều nhất). Đánh đổi: không có cột State, và plural cần `.stringsdict` riêng.

@@ -58,18 +58,13 @@ targets:
   MyApp:
     type: application
     platform: iOS
-    # One target, layered by folder. The order here is the dependency direction
-    # the code is meant to follow — Core outward to Features — and
-    # tools/check-arch.sh is what actually enforces it, since a single module has
-    # no import statements between its own files to lean on.
+    # One target, layered by folder: MyApp/{Core,Domain,Data,DI,DesignSystem,Features,App}.
+    # The dependency direction runs Core outward to App, and tools/check-arch.sh is
+    # what actually enforces it, since a single module has no import statements
+    # between its own files to lean on. The folder carries the target's name, so
+    # init-base renames both together.
     sources:
-      - path: Core
-      - path: Domain
-      - path: Data
-      - path: DI
-      - path: DesignSystem
-      - path: Features
-      - path: App
+      - path: MyApp
     dependencies:
       - package: KVRouter
         product: KVRouterKit
@@ -98,7 +93,7 @@ targets:
     settings:
       base:
         PRODUCT_BUNDLE_IDENTIFIER: com.example.myapp
-        INFOPLIST_FILE: App/Resources/Info.plist
+        INFOPLIST_FILE: MyApp/App/Resources/Info.plist
         TARGETED_DEVICE_FAMILY: "1"
         CODE_SIGN_STYLE: Automatic
         # Required for `@testable import MyApp`. Debug only — testability
@@ -126,7 +121,7 @@ targets:
     type: bundle.unit-test
     platform: iOS
     sources:
-      - path: Tests
+      - path: MyAppTests
     dependencies:
       - target: MyApp
       - package: KVRouter

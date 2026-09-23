@@ -8,10 +8,15 @@
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
+check_l10n="$PWD/tools/check-l10n.sh"
+
+# Tầng nằm trong folder mang tên target (`name:` của project.yml) — xem check-arch.sh.
+app="$(awk '/^name:/ { print $2; exit }' project.yml)"
+cd "$app" || exit 1
 
 SOURCE_STRINGS="App/Resources/en.lproj/Localizable.strings"
 JA_STRINGS="App/Resources/ja.lproj/Localizable.strings"
-BASELINE="tools/l10n-baseline.txt"
+BASELINE="../tools/l10n-baseline.txt"
 PROBE_VIEW="DesignSystem/Components/LoadingView.swift"
 
 pass_count=0 fail_count=0
@@ -34,7 +39,7 @@ trap restore EXIT
 
 check() {
     local name="$1"
-    if ./tools/check-l10n.sh >/dev/null 2>&1; then
+    if "$check_l10n" >/dev/null 2>&1; then
         printf '\033[31m✗\033[0m %s — vi phạm KHÔNG bị bắt\n' "$name"
         fail_count=$((fail_count + 1))
     else
@@ -46,7 +51,7 @@ check() {
 echo "Kiểm check-l10n.sh có thật sự bắt được vi phạm:"
 echo
 
-if ! ./tools/check-l10n.sh >/dev/null 2>&1; then
+if ! "$check_l10n" >/dev/null 2>&1; then
     echo "Repo đang có vi phạm localization sẵn — sửa trước rồi chạy self-test."
     exit 1
 fi

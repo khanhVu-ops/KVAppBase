@@ -17,6 +17,18 @@
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
+self="$PWD/tools/$(basename "$0")"
+
+# Mọi tầng nằm trong một folder mang tên target — `name:` của project.yml — như
+# một project Xcode bình thường. Đọc tên từ đó chứ không viết cứng `MyApp`: sau
+# init-base folder này là `<Module>/`, và một script tìm `MyApp/` sẽ không thấy
+# gì để kiểm rồi báo xanh cả loạt.
+app="$(awk '/^name:/ { print $2; exit }' project.yml)"
+[ -n "$app" ] && [ -d "$app" ] || {
+    printf '\033[31m✗\033[0m không thấy folder source "%s" (theo name: trong project.yml)\n' "$app"
+    exit 1
+}
+cd "$app"
 
 failures=0
 
@@ -185,7 +197,7 @@ fi
 #    while after AppError moved to Core/, and it read as "domain errors live
 #    here" to anyone opening the tree.
 # ---------------------------------------------------------------------------
-hits=$(find Core Domain Data DI DesignSystem Features App Tests -type d -empty 2>/dev/null)
+hits=$(find Core Domain Data DI DesignSystem Features App "../${app}Tests" -type d -empty 2>/dev/null)
 if [ -n "$hits" ]; then
     fail "Folder rỗng — dọn hoặc dùng đi" "$hits"
 else
@@ -203,28 +215,39 @@ fi
 #     sentence for free: README said "8 luật" for a while after rules 9 and 10
 #     landed, and this very rule stayed green through it.
 # ---------------------------------------------------------------------------
-documented=$(grep -oE '^[A-Z][A-Za-z]*/' README.md | tr -d '/' | sort -u)
+# Hai tầng cây: folder ở gốc repo (`MyApp/`, `MyAppTests/`) viết sát lề, và
+# các tầng bên trong `MyApp/` thụt đúng hai space. So từng tầng với đĩa.
+compare_tree() {
+    local where="$1" documented="$2" actual="$3"
+    local missing extra message=""
+    missing=$(comm -23 <(echo "$actual") <(echo "$documented"))
+    extra=$(comm -13 <(echo "$actual") <(echo "$documented"))
+    [ -n "$missing" ] && message="$message$where — có trên đĩa nhưng README không nhắc: $(echo "$missing" | tr '\n' ' ')"$'\n'
+    [ -n "$extra" ] && message="$message$where — README nhắc nhưng không có trên đĩa: $(echo "$extra" | tr '\n' ' ')"$'\n'
+    printf '%s' "$message"
+}
+
+documented_root=$(grep -oE '^[A-Z][A-Za-z]*/' ../README.md | tr -d '/' | sort -u)
 # Chỉ so folder *tầng*. Bỏ dot-dir (.git, .claude, .agents) và những folder không
 # phải tầng (tools, config, docs). Nếu không, một repo vừa init-base — mang theo
 # .claude và config của kit — fail ngay ở lệnh verify đầu tiên của nó.
-actual=$(find . -maxdepth 1 -type d \
+actual_root=$(cd .. && find . -maxdepth 1 -type d \
     -not -name '.*' -not -name 'tools' -not -name 'config' -not -name 'docs' \
     -not -name 'fastlane' -not -name 'build' -not -name '*.xcodeproj' \
     | sed 's|^\./||' | sort -u)
-missing=$(comm -23 <(echo "$actual") <(echo "$documented"))
-extra=$(comm -13 <(echo "$actual") <(echo "$documented"))
-if [ -n "$missing" ] || [ -n "$extra" ]; then
-    message=""
-    [ -n "$missing" ] && message="$message"$'có trên đĩa nhưng README không nhắc: '"$(echo "$missing" | tr '\n' ' ')"$'\n'
-    [ -n "$extra" ] && message="$message"$'README nhắc nhưng không có trên đĩa: '"$(echo "$extra" | tr '\n' ' ')"
+documented_layers=$(grep -oE '^  [A-Z][A-Za-z]*/' ../README.md | tr -d ' /' | sort -u)
+actual_layers=$(find . -mindepth 1 -maxdepth 1 -type d -not -name '.*' | sed 's|^\./||' | sort -u)
+
+message="$(compare_tree "gốc repo" "$documented_root" "$actual_root")$(compare_tree "$app/" "$documented_layers" "$actual_layers")"
+if [ -n "$message" ]; then
     fail "README.md mô tả cấu trúc khác thực tế" "$message"
 else
     pass "README.md khớp cấu trúc trên đĩa"
 fi
 
 # Số luật README hứa phải bằng số luật script thật sự có.
-rule_count=$(grep -cE '^# [0-9]+\. ' "$0")
-claimed=$(grep -oE '[0-9]+ luật' README.md | grep -oE '^[0-9]+' | sort -u)
+rule_count=$(grep -cE '^# [0-9]+\. ' "$self")
+claimed=$(grep -oE '[0-9]+ luật' ../README.md | grep -oE '^[0-9]+' | sort -u)
 if [ -n "$claimed" ] && [ "$claimed" != "$rule_count" ]; then
     fail "README.md nói sai số luật" \
         "README: $(echo "$claimed" | tr '\n' ' ')· check-arch.sh có $rule_count luật"

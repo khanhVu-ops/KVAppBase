@@ -11,6 +11,11 @@
 
 set -uo pipefail
 cd "$(dirname "$0")/.."
+check_arch="$PWD/tools/check-arch.sh"
+
+# Tầng nằm trong folder mang tên target (`name:` của project.yml) — xem check-arch.sh.
+app="$(awk '/^name:/ { print $2; exit }' project.yml)"
+cd "$app" || exit 1
 
 pass_count=0 fail_count=0
 tmp="$(mktemp -d)"
@@ -31,7 +36,7 @@ probe_file() {
     local name="$1" file="$2" body="$3"
     mkdir -p "$(dirname "$file")"
     printf '%s\n' "$body" > "$file"
-    if ./tools/check-arch.sh >/dev/null 2>&1; then
+    if "$check_arch" >/dev/null 2>&1; then
         printf '\033[31m✗\033[0m %s — vi phạm KHÔNG bị bắt\n' "$name"
         fail_count=$((fail_count + 1))
     else
@@ -54,7 +59,7 @@ echo "Kiểm tra check-arch.sh có thật sự bắt được vi phạm:"
 echo
 
 # Baseline: phải sạch trước khi thử, nếu không kết quả vô nghĩa.
-if ! ./tools/check-arch.sh >/dev/null 2>&1; then
+if ! "$check_arch" >/dev/null 2>&1; then
     echo "Repo đang có vi phạm sẵn — sửa trước rồi chạy lại self-test."
     exit 1
 fi
@@ -104,7 +109,7 @@ probe_file "8 · Dependency key ngoài DI/" Features/__Probe.swift \
 # folder, hai cái còn lại là câu README nói về chính cây source và chính script này.
 probe_dir() {
     mkdir -p Domain/__probe
-    if ./tools/check-arch.sh >/dev/null 2>&1; then
+    if "$check_arch" >/dev/null 2>&1; then
         printf '\033[31m✗\033[0m 9 · Folder rỗng — vi phạm KHÔNG bị bắt\n'
         fail_count=$((fail_count + 1))
     else
@@ -116,31 +121,45 @@ probe_dir() {
 probe_dir
 
 probe_readme() {
-    cp README.md "$tmp/readme"
+    cp ../README.md "$tmp/readme"
     mkdir -p __ProbeLayer && touch __ProbeLayer/keep.swift
-    if ./tools/check-arch.sh >/dev/null 2>&1; then
-        printf '\033[31m✗\033[0m 10 · README lệch đĩa — vi phạm KHÔNG bị bắt\n'
+    if "$check_arch" >/dev/null 2>&1; then
+        printf '\033[31m✗\033[0m 10 · README lệch đĩa (tầng trong folder source) — vi phạm KHÔNG bị bắt\n'
         fail_count=$((fail_count + 1))
     else
-        printf '\033[32m✓\033[0m 10 · README lệch đĩa\n'
+        printf '\033[32m✓\033[0m 10 · README lệch đĩa (tầng trong folder source)\n'
         pass_count=$((pass_count + 1))
     fi
     rm -rf __ProbeLayer
-    cp "$tmp/readme" README.md
+    cp "$tmp/readme" ../README.md
 }
 probe_readme
 
+# Nửa kia của luật 10: folder ở gốc repo, cạnh folder source.
+probe_readme_root() {
+    mkdir -p ../__ProbeRoot && touch ../__ProbeRoot/keep.swift
+    if "$check_arch" >/dev/null 2>&1; then
+        printf '\033[31m✗\033[0m 10c · README lệch đĩa (gốc repo) — vi phạm KHÔNG bị bắt\n'
+        fail_count=$((fail_count + 1))
+    else
+        printf '\033[32m✓\033[0m 10c · README lệch đĩa (gốc repo)\n'
+        pass_count=$((pass_count + 1))
+    fi
+    rm -rf ../__ProbeRoot
+}
+probe_readme_root
+
 probe_readme_count() {
-    cp README.md "$tmp/readme"
-    perl -pi -e 's/\b\d+ luật/999 luật/' README.md
-    if ./tools/check-arch.sh >/dev/null 2>&1; then
+    cp ../README.md "$tmp/readme"
+    perl -pi -e 's/\b\d+ luật/999 luật/' ../README.md
+    if "$check_arch" >/dev/null 2>&1; then
         printf '\033[31m✗\033[0m 10b · README nói sai số luật — KHÔNG bị bắt\n'
         fail_count=$((fail_count + 1))
     else
         printf '\033[32m✓\033[0m 10b · README nói sai số luật\n'
         pass_count=$((pass_count + 1))
     fi
-    cp "$tmp/readme" README.md
+    cp "$tmp/readme" ../README.md
 }
 probe_readme_count
 
@@ -150,7 +169,7 @@ probe_preview() {
 import SwiftUI
 struct __ProbeView: View { var body: some View { EmptyView() } }
 SWIFT
-    if ./tools/check-arch.sh >/dev/null 2>&1; then
+    if "$check_arch" >/dev/null 2>&1; then
         printf '\033[31m✗\033[0m 11 · View thiếu #Preview — vi phạm KHÔNG bị bắt\n'
         fail_count=$((fail_count + 1))
     else
@@ -174,7 +193,7 @@ struct __ProbeOverlayHost: View {
 }
 #Preview { __ProbeOverlayHost() }
 SWIFT
-    if ./tools/check-arch.sh >/dev/null 2>&1; then
+    if "$check_arch" >/dev/null 2>&1; then
         printf '\033[31m✗\033[0m 12a · Sheet dựng trong .overlay — KHÔNG bị bắt\n'
         fail_count=$((fail_count + 1))
     else
@@ -198,7 +217,7 @@ struct __ProbeSheetHost: View {
 }
 #Preview { EmptyView() }
 SWIFT
-    if ./tools/check-arch.sh >/dev/null 2>&1; then
+    if "$check_arch" >/dev/null 2>&1; then
         printf '\033[31m✗\033[0m 12b · Sheet thiếu nền presentation — vi phạm KHÔNG bị bắt\n'
         fail_count=$((fail_count + 1))
     else
