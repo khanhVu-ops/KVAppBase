@@ -22,6 +22,12 @@ enum Spacing {
     static let xl: CGFloat = 32
 }
 
+/// Kích thước cố định theo HIG.
+enum AppSize {
+    /// Vùng chạm tối thiểu (Apple HIG) — xem `.tapTarget()` và luật DS-03 trong AGENTS.md.
+    static let minTapTarget: CGFloat = 44
+}
+
 enum Radius {
     static let s: CGFloat = 8
     static let m: CGFloat = 12

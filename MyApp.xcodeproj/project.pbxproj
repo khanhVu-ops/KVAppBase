@@ -640,7 +640,7 @@
 			repositoryURL = "https://github.com/khanhVu-ops/KVRouter.git";
 			requirement = {
 				kind = upToNextMajorVersion;
-				minimumVersion = 3.5.0;
+				minimumVersion = 3.8.2;
 			};
 		};
 		492D02879679FC54E8DD6C9E /* XCRemoteSwiftPackageReference "KVDIKit" */ = {

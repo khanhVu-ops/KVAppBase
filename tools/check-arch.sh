@@ -444,6 +444,25 @@ else
     pass "$app/ và ${app}Tests/ là synchronized folder"
 fi
 
+# ---------------------------------------------------------------------------
+# 14. Màn nào cũng vuốt back được (NAV-03).
+#     iOS 26+ cho vuốt back từ bất kỳ đâu trên màn, iOS cũ thì từ mép trái. Ba cách
+#     hay giết cử chỉ đó một cách lặng lẽ: ẩn nút back bằng
+#     `navigationBarBackButtonHidden(true)`, tự sờ vào recognizer của UIKit, và tắt
+#     cả stack bằng `interactivePopEnabled: false`. Ẩn bar thì dùng
+#     `.toolbar(.hidden, for: .navigationBar)` — KVRouterKit giữ swipe cho trường hợp đó.
+#     Màn thật sự không được back (đang thanh toán, đang ghi) thì chặn bằng
+#     `willPop(from:to:)` của middleware, hoặc ghi `nav03-exempt: <lý do>` trên cùng dòng.
+# ---------------------------------------------------------------------------
+hits=$(code_grep 'navigationBarBackButtonHidden\(true\)|interactive(Content)?PopGestureRecognizer|interactivePopEnabled: *false' \
+        --include="*.swift" Features App DesignSystem | grep -v 'nav03-exempt' || true)
+if [ -n "$hits" ]; then
+    fail "Màn có thể mất back swipe (NAV-03)" "$hits" \
+        "ẩn bar bằng .toolbar(.hidden, for: .navigationBar); chặn pop bằng willPop của middleware"
+else
+    pass "Không màn nào tự tắt back swipe"
+fi
+
 echo
 if [ "$failures" -gt 0 ]; then
     printf '\033[31m%d architecture rule(s) violated.\033[0m\n' "$failures"

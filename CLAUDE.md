@@ -36,7 +36,7 @@ skill `ios-l10n` trong kit.
 ./tools/verify.sh
 ```
 
-13 luật → self-test → l10n → build + test.
+14 luật → self-test → l10n → build + test.
 
 Sửa `check-arch.sh` thì chạy `check-arch-selftest.sh`. Một luật im lặng ngừng
 khớp còn tệ hơn không có luật, vì dấu tick xanh lúc đó chứng nhận điều ngược lại.

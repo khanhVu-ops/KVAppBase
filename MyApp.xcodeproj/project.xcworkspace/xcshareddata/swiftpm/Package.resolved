@@ -42,8 +42,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/khanhVu-ops/KVRouter.git",
       "state" : {
-        "revision" : "e9c45b9f9ef3216c57e1cfd98a1047ab0aec6fc6",
-        "version" : "3.5.0"
+        "revision" : "861e181423b2cd27578fdd85ae2c772ff524efa9",
+        "version" : "3.8.2"
       }
     },
     {
@@ -60,8 +60,8 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/siteline/swiftui-introspect",
       "state" : {
-        "revision" : "26986a57e31c813f98262ddb62d4b07d40008535",
-        "version" : "26.0.1"
+        "revision" : "a2b5e92c15dbfe009b48df15cb830e868c723ed4",
+        "version" : "27.2.0"
       }
     }
   ],

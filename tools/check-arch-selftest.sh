@@ -246,6 +246,13 @@ probe_synced() {
 }
 probe_synced
 
+probe_file "14 · Ẩn nút back làm mất swipe" Features/__Probe.swift \
+    'import SwiftUI
+struct ZZProbeView: View { var body: some View { Text(verbatim: "x").navigationBarBackButtonHidden(true) } }'
+
+probe_file "14 · Tắt back swipe cả stack" App/__Probe.swift \
+    'let __probe = KVRouterHost(router: router, interactivePopEnabled: false) { EmptyView() }'
+
 echo
 if [ "$fail_count" -gt 0 ]; then
     printf '\033[31m%d/%d phép kiểm không bắt được vi phạm.\033[0m\n' "$fail_count" "$((pass_count + fail_count))"
