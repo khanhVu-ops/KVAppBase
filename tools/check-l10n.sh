@@ -145,6 +145,17 @@ keys=$(plutil -convert json -o - "$SOURCE_STRINGS" \
     | /usr/bin/python3 -c "import json,sys; print('\n'.join(json.load(sys.stdin).keys()))")
 [ -f "$BASELINE" ] && baseline=$(grep -v '^#' "$BASELINE" | grep -v '^$') || baseline=""
 
+# Một literal có nội suy (`"Good morning, \(name)"`) là key có placeholder trong bảng
+# (`"Good morning, %@"`) — đó là cách Swift dựng key cho `LocalizedStringKey` /
+# `LocalizedStringResource`. Chuẩn hoá `\(…)` thành `%@` (hoặc `%lld` cho số) trước khi tra.
+key_known() {
+    local literal="$1" normalized
+    grep -qxF "$literal" <<< "$keys" && return 0
+    normalized=$(perl -pe 's/\\\((?:[^()]++|\((?:[^()]++|\([^()]*\))*\))*\)/%@/g' <<< "$literal")
+    grep -qxF "$normalized" <<< "$keys" && return 0
+    grep -qxF "${normalized//%@/%lld}" <<< "$keys"
+}
+
 # ---------------------------------------------------------------------------
 # 3. Ratchet: chuỗi user-facing mới phải đi qua bảng dịch.
 #    `verbatim:` được miễn — đó là cách nói tường minh "chuỗi này không dịch".
@@ -169,7 +180,7 @@ literals=$(
 unlocalized=""
 while IFS= read -r literal; do
     [ -n "$literal" ] || continue
-    grep -qxF "$literal" <<< "$keys" && continue
+    key_known "$literal" && continue
     grep -qxF "$literal" <<< "$baseline" && continue
     unlocalized="$unlocalized$literal"$'\n'
 done <<< "$literals"
@@ -202,7 +213,7 @@ fi
 orphans=""
 while IFS= read -r key; do
     [ -n "$key" ] || continue
-    grep -qxF "$key" <<< "$keys" && continue
+    key_known "$key" && continue
     grep -qxF "$key" <<< "$baseline" && continue
     orphans="$orphans$key"$'\n'
 done < <(
