@@ -23,6 +23,13 @@ Không thấy kit ở đó thì hỏi đường dẫn, đừng đoán luật t�
 3. Feature không import `Data`.
 4. View con nhận value, không nhận ViewModel (luật hiệu năng iOS 16).
 
+## iPad
+
+Màn mới đọc `@Environment(\.appLayout)` / `horizontalSizeClass`, không bao giờ
+`UIScreen.main` hay `userInterfaceIdiom` trong `Features/` (luật 15). Sheet dùng
+`bottomSheet` (tự thành form sheet trên iPad). Chi tiết: README mục iPad, rule
+IPAD-* trong `../KVAppKit/AGENTS.md`.
+
 ## Text
 
 App khai 19 ngôn ngữ. **Mọi text mới phải vào cả 19 file `MyApp/App/Resources/<lang>.lproj/Localizable.strings`,
@@ -36,7 +43,7 @@ skill `ios-l10n` trong kit.
 ./tools/verify.sh
 ```
 
-14 luật → self-test → l10n → build + test.
+15 luật → self-test → l10n → build + test.
 
 Sửa `check-arch.sh` thì chạy `check-arch-selftest.sh`. Một luật im lặng ngừng
 khớp còn tệ hơn không có luật, vì dấu tick xanh lúc đó chứng nhận điều ngược lại.

@@ -43,13 +43,80 @@ extension View {
         dragIndicator: Visibility = .visible,
         @ViewBuilder content: @escaping () -> Content
     ) -> some View {
-        sheet(
+        modifier(BottomSheetModifier(
+            isPresented: isPresented,
+            onDismiss: onDismiss,
+            background: background,
+            cornerRadius: cornerRadius,
+            dragIndicator: dragIndicator,
+            sheetContent: content
+        ))
+    }
+}
+
+/// Struct riêng chỉ để đọc `horizontalSizeClass` **của view mở sheet**.
+///
+/// ### iPad (IPAD-05)
+///
+/// Cửa sổ `regular` thì tấm dán đáy thành **form sheet giữa màn** — đó là thứ iPad
+/// vẽ cho `.sheet` và là thứ người dùng iPad chờ. Ở đó detent bị hệ thống bỏ qua, nên
+/// đo chiều cao (`fixedSize` + `sheetFitHeight`) là thừa, và tệ hơn: nội dung bị ép
+/// về chiều cao tự nhiên rồi dính lên đỉnh một form sheet cao hơn nó. Nhánh regular
+/// bỏ phần đo, cho nội dung lấp form sheet, và (iOS 18+) xin `.form` cho rõ ràng.
+///
+/// Size class đọc ở **view mở**, không ở trong sheet: bên trong một form sheet iPad
+/// có thể báo `compact`, tức là đúng cái bẫy cần tránh.
+///
+/// iPad Split View ⅓ là `compact` → vẫn là tấm dán đáy như iPhone. Đúng ý.
+private struct BottomSheetModifier<SheetContent: View>: ViewModifier {
+
+    let isPresented: Bool
+    let onDismiss: () -> Void
+    let background: Color
+    let cornerRadius: CGFloat
+    let dragIndicator: Visibility
+    let sheetContent: () -> SheetContent
+
+    @Environment(\.horizontalSizeClass) private var sizeClass
+
+    func body(content: Content) -> some View {
+        let isRegular = sizeClass == .regular
+        content.sheet(
             isPresented: Binding(
                 get: { isPresented },
                 set: { if !$0 { onDismiss() } }
             )
         ) {
-            content()
+            sheetContent()
+                .modifier(BottomSheetSizing(isRegular: isRegular))
+                .sheetDragIndicator(isRegular ? .hidden : dragIndicator)
+                .sheetCornerRadius(cornerRadius)
+                // Nền của **cả tấm sheet**, không chỉ của content.
+                //
+                // Detent cao bằng nội dung, nhưng tấm sheet còn dải safe area dưới
+                // (home indicator) mà nội dung không với tới. Không đặt cái này thì dải
+                // đó là màu mặc định của hệ thống, và nó lộ ra thành một vệt khác màu
+                // dưới đáy — nhìn như card bị hụt.
+                .sheetBackground(background)
+        }
+    }
+}
+
+private struct BottomSheetSizing: ViewModifier {
+
+    let isRegular: Bool
+
+    // Rẽ nhánh ở đây đổi identity của nội dung sheet khi size class đổi lúc sheet
+    // đang mở (kéo Split View qua mốc ⅓). Hiếm, và hai nhánh vốn là hai kiểu trình
+    // bày khác nhau — chấp nhận, thay vì giữ một bộ modifier sai cho một trong hai.
+    @ViewBuilder
+    func body(content: Content) -> some View {
+        if isRegular {
+            content
+                .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+                .formSheetSizing()
+        } else {
+            content
                 // `fixedSize` **trước** `sheetFitHeight`, và nó không phải tuỳ chọn.
                 //
                 // Chiều cao sheet suy ra từ chiều cao nội dung, nên hai thứ đó là một
@@ -62,15 +129,20 @@ extension View {
                 // cao **nó muốn**, không phải chiều cao được đề nghị, nên phép đo đúng.
                 .fixedSize(horizontal: false, vertical: true)
                 .sheetFitHeight()
-                .sheetDragIndicator(dragIndicator)
-                .sheetCornerRadius(cornerRadius)
-                // Nền của **cả tấm sheet**, không chỉ của content.
-                //
-                // Detent cao bằng nội dung, nhưng tấm sheet còn dải safe area dưới
-                // (home indicator) mà nội dung không với tới. Không đặt cái này thì dải
-                // đó là màu mặc định của hệ thống, và nó lộ ra thành một vệt khác màu
-                // dưới đáy — nhìn như card bị hụt.
-                .sheetBackground(background)
+        }
+    }
+}
+
+private extension View {
+
+    /// `presentationSizing` chỉ có từ iOS 18. Trước đó `.sheet` trên iPad regular vốn
+    /// đã là form sheet, nên nhánh cũ không cần làm gì.
+    @ViewBuilder
+    func formSheetSizing() -> some View {
+        if #available(iOS 18.0, *) {
+            self.presentationSizing(.form)
+        } else {
+            self
         }
     }
 }

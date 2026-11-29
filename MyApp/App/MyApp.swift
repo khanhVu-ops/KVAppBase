@@ -100,6 +100,9 @@ struct MyApp: App {
                 RootView(session: session)
             }
             .appRoutes()
+            // IPAD-01: đo cửa sổ một lần, mọi màn (kể cả màn push, sheet) đọc `\.appLayout`.
+            // Đặt quanh host chứ không trong RootView: màn push nhận environment từ stack.
+            .appLayoutRoot()
             // Deep links are parsed by the app and pushed as ordinary typed
             // routes, so a linked screen is indistinguishable from a tapped one
             // — same registry, same middleware, same restoration.

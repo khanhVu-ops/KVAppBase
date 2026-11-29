@@ -37,7 +37,7 @@ Một vertical slice đầy đủ, đã build và test được:
   detail (seed từ list hoặc fetch theo id, huỷ đơn có xác nhận).
 - **`MyApp/Features/Auth`** — sign-in với validate ở use case, `DebouncedField`.
 - **`DesignSystem/Modifiers`** + **`Components`** — modifier và view dùng chung:
-  `onFirstAppear`, `alert(_:onDismiss:)`, `cardStyle`, `dismissKeyboardOnTap`, `tapTarget`,
+  `onFirstAppear`, `alert(_:onDismiss:)`, `cardStyle`, `dismissKeyboardOnTap`, `tapTarget`, `readableWidth`, `adaptiveTabStyle`,
   `LoadableContent`, `PrimaryButtonStyle`.
 - 19 test qua ba tầng: Domain thuần, Data qua `KVMockNetworkSession`, ViewModel
   qua `KVRouterSpy`.
@@ -54,7 +54,7 @@ MyApp/            mọi source của app, một folder mang tên target
   Features/       Auth/ · Order/          một folder là một luồng, không phải một màn
                   mỗi feature có <Name>Route.swift ở gốc folder của nó
   App/            entry · Navigation · Bootstrap · Session · Resources
-MyAppTests/       CoreTests · DomainTests · DataTests · FeatureTests
+MyAppTests/       CoreTests · DesignSystemTests · DomainTests · DataTests · FeatureTests
 ```
 
 Asset nằm ở **một** catalog: `MyApp/App/Resources/Assets.xcassets` — `AppIcon`,
@@ -69,7 +69,7 @@ cùng module thấy nhau không cần `import`. `tools/check-arch.sh` là thứ 
 và nó suy luật từ chính source — đọc tên type khai báo dưới `Data/` rồi tìm chúng
 ở nơi không được biết, nên không cần danh sách bảo trì tay.
 
-`tools/check-arch-selftest.sh` chứng minh 14 luật đó **vẫn bắt được vi phạm**: nó
+`tools/check-arch-selftest.sh` chứng minh 15 luật đó **vẫn bắt được vi phạm**: nó
 tạo một vi phạm thật cho từng luật rồi kiểm tra script có fail. Một luật im lặng
 ngừng khớp còn tệ hơn không có luật.
 
@@ -90,6 +90,25 @@ View đẩy **view** bằng `router.pushView { }` khi đã có object trong tay.
 
 Chi tiết và lý do: xem skill `ios-architecture` trong KVAppKit.
 
+## iPad
+
+Template mặc định chỉ iPhone; `init-base.sh --ipad` bật universal (family 1,2, iPad
+xoay 4 chiều). Code viết theo các mảnh dưới đây chạy đúng ở cả hai, nên app
+chỉ-iPhone thêm iPad sau chỉ là một cờ chứ không phải viết lại màn:
+
+- `DesignSystem/Foundation/AppLayout.swift` — `@Environment(\.appLayout)`:
+  `compact · regular · wide` theo **cửa sổ**, không theo thiết bị; `columns(...)`,
+  `horizontalPadding`, `gutter`; `.readableWidth()` giới hạn text/form ~680pt.
+  Gốc cây gắn `.appLayoutRoot()` một lần (trong `MyApp.swift`).
+- `bottomSheet` tự thành form sheet giữa màn khi cửa sổ regular.
+- `.adaptiveTabStyle()` cho `TabView` gốc: iOS 18+ tab nổi trên / sidebar trên iPad.
+- Màn khác hẳn nhau giữa hai cỡ: `<Name>Screen` giữ ViewModel và chọn
+  `Layouts/<Name>CompactLayout` hoặc `<Name>RegularLayout` ở **một** chỗ; hai layout
+  nhận value (luật 4) và dùng chung component con. ViewModel không biết size class.
+
+Luật 15 của `check-arch.sh` chặn `UIScreen.main` và `userInterfaceIdiom` trong
+`Features/`. Rule IPAD-01…08: `AGENTS.md` của KVAppKit.
+
 ## iOS 17
 
 Đổi `ObservableObject` → `@Observable` là diff theo file, không đụng kiến trúc —
@@ -98,8 +117,8 @@ xem `ios-architecture/references/ios16.md`.
 ## Lệnh
 
 ```bash
-./tools/check-arch.sh              # 14 luật phân tầng
-./tools/check-arch-selftest.sh     # chứng minh 14 luật đó còn hiệu lực
+./tools/check-arch.sh              # 15 luật phân tầng
+./tools/check-arch-selftest.sh     # chứng minh 15 luật đó còn hiệu lực
 ./tools/check-l10n.sh              # text mới đã dịch đủ 19 ngôn ngữ chưa
 ./tools/verify.sh                  # tất cả + build + test
 ```

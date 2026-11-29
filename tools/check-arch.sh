@@ -463,6 +463,25 @@ else
     pass "Không màn nào tự tắt back swipe"
 fi
 
+# ---------------------------------------------------------------------------
+# 15. Feature bố cục theo chỗ có, không theo thiết bị (IPAD-01).
+#     `UIScreen.main.bounds` là kích thước *màn*, không phải *cửa sổ*: trên iPad
+#     Split View nó trả 1376pt cho một cửa sổ rộng 440pt, và layout tràn ra ngoài.
+#     `userInterfaceIdiom == .pad` thì cho một cửa sổ ⅓ bố cục iPad. Cả hai đều
+#     trông đúng khi thử trên iPhone, nên không ai thấy cho tới khi có người dùng
+#     iPad — và Apple đã deprecate `UIScreen.main` từ iOS 16 vì đúng lý do đó.
+#     Thay bằng `@Environment(\.appLayout)` / `horizontalSizeClass` / `onGeometryChange`.
+#     Chỉ soi Features/: DesignSystem được đo màn ở chỗ có lý do (trần sheet, scale).
+#     Ngoại lệ thật (vd. phân tích tính năng theo loại máy) ghi `ipad-exempt: <lý do>`.
+# ---------------------------------------------------------------------------
+hits=$(code_grep 'UIScreen\.main|userInterfaceIdiom' --include="*.swift" Features | grep -v 'ipad-exempt' || true)
+if [ -n "$hits" ]; then
+    fail "Feature bố cục theo màn/thiết bị thay vì cửa sổ (IPAD-01)" "$hits" \
+        "đọc @Environment(\\.appLayout) hoặc horizontalSizeClass; đo container bằng onGeometryChange"
+else
+    pass "Feature không đọc UIScreen.main hay userInterfaceIdiom"
+fi
+
 echo
 if [ "$failures" -gt 0 ]; then
     printf '\033[31m%d architecture rule(s) violated.\033[0m\n' "$failures"
