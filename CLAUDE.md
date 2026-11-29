@@ -30,6 +30,12 @@ Màn mới đọc `@Environment(\.appLayout)` / `horizontalSizeClass`, không ba
 `bottomSheet` (tự thành form sheet trên iPad). Chi tiết: README mục iPad, rule
 IPAD-* trong `../KVAppKit/AGENTS.md`.
 
+## Module lớn
+
+Feature lớn có logic riêng (map, editor, sync…) → `MyApp/Modules/<Name>/{Domain,Data,UI}`
++ `<Name>Module.swift` làm cửa. Feature nhỏ ở lại `Features/`. Luật 17 canh ranh
+giới. Skill `ios-modules` trong kit.
+
 ## Chuyển động
 
 Animation trong `Features/` dùng `AppMotion` qua `withAppAnimation` / `.appAnimation`
@@ -49,7 +55,7 @@ skill `ios-l10n` trong kit.
 ./tools/verify.sh
 ```
 
-16 luật → self-test → l10n → build + test.
+17 luật → self-test → l10n → build + test.
 
 Sửa `check-arch.sh` thì chạy `check-arch-selftest.sh`. Một luật im lặng ngừng
 khớp còn tệ hơn không có luật, vì dấu tick xanh lúc đó chứng nhận điều ngược lại.

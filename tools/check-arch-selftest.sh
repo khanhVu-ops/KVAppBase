@@ -269,6 +269,42 @@ probe_file "16 · .animation(.easeInOut) trong Feature" Features/__Probe.swift \
     'import SwiftUI
 struct ZZProbeView: View { var body: some View { Text(verbatim: "x").animation(.easeInOut(duration: 0.2), value: 1) } }'
 
+# Luật 17: dựng một module thật (Domain + Data + cửa), vi phạm từng chiều, rồi xoá
+# cả folder — `Modules/` không tồn tại trong template, để lại là luật 9 và 10 đỏ.
+probe_module() {
+    local name="$1" file="$2" body="$3"
+    mkdir -p Modules/ZZProbe/Domain Modules/ZZProbe/Data
+    printf '%s\n' 'public protocol ZZProbeSearching: Sendable {}' > Modules/ZZProbe/Domain/ZZProbeSearching.swift
+    printf '%s\n' 'struct ZZProbeClient: ZZProbeSearching {}' > Modules/ZZProbe/Data/ZZProbeClient.swift
+    mkdir -p Modules/ZZProbe/UI
+    printf '%s\n' 'struct ZZProbeScreen {}' > Modules/ZZProbe/UI/ZZProbeScreen.swift
+    printf '%s\n' 'enum ZZProbeModule { static func make() -> any ZZProbeSearching { ZZProbeClient() } }' \
+        > Modules/ZZProbe/ZZProbeModule.swift
+    mkdir -p "$(dirname "$file")"
+    printf '%s\n' "$body" > "$file"
+    if "$check_arch" >/dev/null 2>&1; then
+        printf '\033[31m✗\033[0m %s — vi phạm KHÔNG bị bắt\n' "$name"
+        fail_count=$((fail_count + 1))
+    else
+        printf '\033[32m✓\033[0m %s\n' "$name"
+        pass_count=$((pass_count + 1))
+    fi
+    rm -f "$file"
+    rm -rf Modules
+}
+
+probe_module "17a · Module dùng type của app" Modules/ZZProbe/Domain/ZZProbeLeak.swift \
+    'let __probe = AppNavigation.self'
+
+probe_module "17b · Ngoài module gọi thẳng Data của module" App/__Probe.swift \
+    'let __probe = ZZProbeClient()'
+
+probe_module "17d · Feature dựng thẳng màn trong UI/ của module" App/__Probe.swift \
+    'let __probe = ZZProbeScreen()'
+
+probe_module "17c · Domain của module dùng Data của nó" Modules/ZZProbe/Domain/ZZProbeLeak.swift \
+    'let __probe = ZZProbeClient()'
+
 echo
 if [ "$fail_count" -gt 0 ]; then
     printf '\033[31m%d/%d phép kiểm không bắt được vi phạm.\033[0m\n' "$fail_count" "$((pass_count + fail_count))"

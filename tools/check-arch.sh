@@ -61,6 +61,12 @@ uses_of() {
     code_grep "$pattern" --include="*.swift" "$@"
 }
 
+# Module lớn (Map, Editor…) sống ở `Modules/<Name>/{Domain,Data,UI}` — xem luật 17.
+# Hai biến dưới đây để các luật khác soi luôn phần tương ứng trong module; không có
+# module nào thì chúng rỗng và các luật chạy y như trước.
+module_domains=$(ls -d Modules/*/Domain 2>/dev/null | tr '\n' ' ')
+module_presentation=$(ls -d Modules/*/Domain Modules/*/UI 2>/dev/null | tr '\n' ' ')
+
 # ---------------------------------------------------------------------------
 # 1. Domain and Core stay free of delivery frameworks.
 #    These are real imports, so this is a plain check. The moment Domain imports
@@ -68,7 +74,7 @@ uses_of() {
 #    milliseconds and start needing a simulator.
 # ---------------------------------------------------------------------------
 hits=$(code_grep '^import (SwiftUI|UIKit|KVNetworkit|KVRouterKit|KVRouterCore|KVDIKit|KVToastKit|KVLoggingKit)' \
-    --include="*.swift" Core Domain)
+    --include="*.swift" Core Domain $module_domains)
 if [ -n "$hits" ]; then
     fail "Core/Domain imports a delivery framework" "$hits"
 else
@@ -126,7 +132,7 @@ while IFS= read -r file; do
     # The paren-only pattern silently passed that, which the self-test caught.
     grep -qE '\bpushView\b' <<<"$code" \
         && hits="$hits$file: calls pushView (that belongs in the View)"$'\n'
-done < <(find Core Domain Data DI Features App -name "*ViewModel.swift" 2>/dev/null)
+done < <(find Core Domain Data DI Features Modules App -name "*ViewModel.swift" 2>/dev/null)
 if [ -n "$hits" ]; then
     fail "ViewModel reaches into the view layer" "$hits"
 else
@@ -139,7 +145,7 @@ fi
 #    switching on a status code breaks the day the transport changes.
 # ---------------------------------------------------------------------------
 hits=$(code_grep '\bKVAPIClientError\b|\bKVAPIEndpointProtocol\b|\bJSONDecoder\b' \
-    --include="*.swift" Core Domain Features)
+    --include="*.swift" Core Domain Features $module_presentation)
 if [ -n "$hits" ]; then
     fail "A transport type leaked out of Data" "$hits"
 else
@@ -151,7 +157,7 @@ fi
 #    A hard-coded colour cannot be restyled, has no dark variant, and is
 #    invisible to whoever regenerates tokens from Figma.
 # ---------------------------------------------------------------------------
-hits=$(code_grep 'Color\((red:|hex:)|#colorLiteral' --include="*.swift" Features App Domain Data)
+hits=$(code_grep 'Color\((red:|hex:)|#colorLiteral' --include="*.swift" Features Modules App Domain Data)
 if [ -n "$hits" ]; then
     fail "Colour literal outside DesignSystem" "$hits"
 else
@@ -172,7 +178,7 @@ while IFS= read -r file; do
     found=$(grep -nE '(let|var) +[a-zA-Z]+ *: *[A-Z][A-Za-z]*ViewModel' "$file" \
         | grep -v '@StateObject' || true)
     [ -n "$found" ] && hits="$hits$file:"$'\n'"$found"$'\n'
-done < <(find Features App DesignSystem -name "*.swift" 2>/dev/null)
+done < <(find Features Modules App DesignSystem -name "*.swift" 2>/dev/null)
 if [ -n "$hits" ]; then
     fail "A child view holds a ViewModel instead of values" "$hits"
 else
@@ -185,7 +191,7 @@ fi
 #    inside a feature is a feature deciding its own wiring, which is how two
 #    screens end up with two different instances of the same repository.
 # ---------------------------------------------------------------------------
-hits=$(code_grep 'KVDependencyKey' --include="*.swift" Core Domain Data Features App)
+hits=$(code_grep 'KVDependencyKey' --include="*.swift" Core Domain Data Features Modules App)
 if [ -n "$hits" ]; then
     fail "A dependency key is declared outside DI/" "$hits"
 else
@@ -199,7 +205,7 @@ fi
 #    while after AppError moved to Core/, and it read as "domain errors live
 #    here" to anyone opening the tree.
 # ---------------------------------------------------------------------------
-hits=$(find Core Domain Data DI DesignSystem Features App "../${app}Tests" -type d -empty 2>/dev/null)
+hits=$(find Core Domain Data DI DesignSystem Features Modules App "../${app}Tests" -type d -empty 2>/dev/null)
 if [ -n "$hits" ]; then
     fail "Folder rỗng — dọn hoặc dùng đi" "$hits"
 else
@@ -269,7 +275,7 @@ fi
 # ---------------------------------------------------------------------------
 missing_preview=""
 for file in $(grep -rlE '^(public |internal |private |fileprivate )?struct [A-Za-z_][A-Za-z0-9_]*(<[^>]*>)? *:.*\bView\b' \
-        --include="*.swift" Features DesignSystem 2>/dev/null); do
+        --include="*.swift" Features Modules DesignSystem 2>/dev/null); do
     grep -q '#Preview' "$file" || missing_preview="$missing_preview$file"$'\n'
 done
 if [ -n "$missing_preview" ]; then
@@ -309,7 +315,7 @@ fi
 sheet_report=$(/usr/bin/python3 - <<'PYEOF'
 import io, os, re, sys
 
-roots = [r for r in ("Features", "DesignSystem") if os.path.isdir(r)]
+roots = [r for r in ("Features", "Modules", "DesignSystem") if os.path.isdir(r)]
 files = []
 for root in roots:
     for dirpath, _, names in os.walk(root):
@@ -455,7 +461,7 @@ fi
 #     `willPop(from:to:)` của middleware, hoặc ghi `nav03-exempt: <lý do>` trên cùng dòng.
 # ---------------------------------------------------------------------------
 hits=$(code_grep 'navigationBarBackButtonHidden\(true\)|interactive(Content)?PopGestureRecognizer|interactivePopEnabled: *false' \
-        --include="*.swift" Features App DesignSystem | grep -v 'nav03-exempt' || true)
+        --include="*.swift" Features Modules App DesignSystem | grep -v 'nav03-exempt' || true)
 if [ -n "$hits" ]; then
     fail "Màn có thể mất back swipe (NAV-03)" "$hits" \
         "ẩn bar bằng .toolbar(.hidden, for: .navigationBar); chặn pop bằng willPop của middleware"
@@ -474,7 +480,7 @@ fi
 #     Chỉ soi Features/: DesignSystem được đo màn ở chỗ có lý do (trần sheet, scale).
 #     Ngoại lệ thật (vd. phân tích tính năng theo loại máy) ghi `ipad-exempt: <lý do>`.
 # ---------------------------------------------------------------------------
-hits=$(code_grep 'UIScreen\.main|userInterfaceIdiom' --include="*.swift" Features | grep -v 'ipad-exempt' || true)
+hits=$(code_grep 'UIScreen\.main|userInterfaceIdiom' --include="*.swift" Features Modules | grep -v 'ipad-exempt' || true)
 if [ -n "$hits" ]; then
     fail "Feature bố cục theo màn/thiết bị thay vì cửa sổ (IPAD-01)" "$hits" \
         "đọc @Environment(\\.appLayout) hoặc horizontalSizeClass; đo container bằng onGeometryChange"
@@ -493,12 +499,70 @@ fi
 #     Ngoại lệ thật ghi `motion-exempt: <lý do>`.
 # ---------------------------------------------------------------------------
 hits=$(code_grep '(withAnimation|\.animation\(|Animation\.|[Tt]ransaction).*\.(spring|interpolatingSpring|easeIn|easeOut|easeInOut|linear|bouncy|snappy|smooth)\b' \
-        --include="*.swift" Features | grep -v 'motion-exempt' || true)
+        --include="*.swift" Features Modules | grep -v 'motion-exempt' || true)
 if [ -n "$hits" ]; then
     fail "Animation viết số tay thay vì token AppMotion" "$hits" \
         "dùng AppMotion.quick / .standard / .emphasized / .fade qua withAppAnimation hoặc .appAnimation(_:value:)"
 else
     pass "Animation trong Features đi qua AppMotion"
+fi
+
+# ---------------------------------------------------------------------------
+# 17. Module là một khối đóng: ngoài vào qua cửa, trong không với ra app.
+#     Feature lớn (Map, Editor, Sync…) tách thành `Modules/<Name>/` có Domain, Data,
+#     UI riêng và một file cửa `<Name>Module.swift`. Nó chỉ dùng lại được, sửa được
+#     và mở rộng được khi hai chiều sau còn đúng — và cả hai đều hỏng lặng lẽ, vì
+#     mọi file cùng một module Swift thấy nhau mà không cần import:
+#
+#     a) Module không biết app: không dùng type khai trong Features/, App/, Data/,
+#        DI/ của app, hay trong module khác. Một `MapViewModel` gọi
+#        `OrderRepository` là module không bê sang app khác được nữa.
+#     b) Data/ và UI/ của module là việc riêng của nó: ngoài chính module chỉ cửa
+#        `<Name>Module.swift` và Domain/ được dùng; DI/ được nhắc Data/ để dựng live
+#        value. Feature gọi thẳng `MapKitPlacesClient` là đã bỏ
+#        qua protocol ở Domain của module — chỗ duy nhất cho phép thay MapKit bằng
+#        Google Maps mà không sửa feature.
+#     c) Domain/ của module không biết Data/ của nó (đảo phụ thuộc, như luật 2).
+#
+#     Suy từ source như luật 2–3: đọc tên type khai trong từng folder rồi tìm chúng
+#     ở nơi không được biết. Không có Modules/ thì luật này không có gì để kiểm.
+# ---------------------------------------------------------------------------
+if [ -d Modules ]; then
+    module_hits=""
+    app_types=$(declared_types Features; declared_types App; declared_types Data; declared_types DI)
+    app_types=$(echo "$app_types" | sed '/^$/d' | sort -u)
+    for module in Modules/*/; do
+        module="${module%/}"
+        name="$(basename "$module")"
+        # a) module → app, và module → module khác
+        other_modules=$(for other in Modules/*/; do
+            other="${other%/}"; [ "$other" = "$module" ] || declared_types "$other"
+        done | sed '/^$/d' | sort -u)
+        found=$(uses_of "$(printf '%s\n%s' "$app_types" "$other_modules" | sed '/^$/d')" "$module")
+        [ -n "$found" ] && module_hits="$module_hits$name dùng type của app/module khác:"$'\n'"$found"$'\n'
+        # b) ai ngoài module (trừ DI/) dùng Data/ hay UI/ của nó — phải đi qua cửa
+        #    `<Name>Module.swift`. Stub/InMemory/Fake được miễn: preview và test cần.
+        module_inner=$( { declared_types "$module/Data"; declared_types "$module/UI"; } 2>/dev/null \
+            | sed '/^$/d' | grep -vE '^(Stub|InMemory|Fake)' | sort -u || true)
+        [ -n "$module_inner" ] || continue
+        outside=$(ls -d Core Domain Data DesignSystem Features App Modules/*/ 2>/dev/null \
+            | sed 's|/$||' | grep -vx "$module")
+        found=$(uses_of "$module_inner" $outside)
+        [ -n "$found" ] && module_hits="$module_hits$name/Data|UI bị dùng ngoài module (đi qua ${name}Module):"$'\n'"$found"$'\n'
+        # c) Domain của module không biết Data/UI của nó — như luật 2 của app
+        [ -d "$module/Domain" ] || continue
+        found=$(uses_of "$module_inner" "$module/Domain")
+        [ -n "$found" ] && module_hits="$module_hits$name/Domain dùng type trong $name/Data|UI:"$'\n'"$found"$'\n'
+    done
+    if [ -n "$module_hits" ]; then
+        fail "Module không còn là khối đóng" "$module_hits" \
+            "feature dùng module qua <Name>Module.swift và protocol ở Modules/<Name>/Domain" \
+            "module cần gì của app thì khai protocol trong Domain của nó, app hiện thực ở DI/"
+    else
+        pass "Module chỉ vào qua cửa và không với ra app ($(ls -d Modules/*/ | wc -l | tr -d ' ') module)"
+    fi
+else
+    pass "Không có Modules/ — luật 17 không có gì để kiểm"
 fi
 
 echo

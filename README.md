@@ -70,7 +70,7 @@ cùng module thấy nhau không cần `import`. `tools/check-arch.sh` là thứ 
 và nó suy luật từ chính source — đọc tên type khai báo dưới `Data/` rồi tìm chúng
 ở nơi không được biết, nên không cần danh sách bảo trì tay.
 
-`tools/check-arch-selftest.sh` chứng minh 16 luật đó **vẫn bắt được vi phạm**: nó
+`tools/check-arch-selftest.sh` chứng minh 17 luật đó **vẫn bắt được vi phạm**: nó
 tạo một vi phạm thật cho từng luật rồi kiểm tra script có fail. Một luật im lặng
 ngừng khớp còn tệ hơn không có luật.
 
@@ -90,6 +90,24 @@ Alert là state, không phải effect. ViewModel đẩy **route** qua `any KVRou
 View đẩy **view** bằng `router.pushView { }` khi đã có object trong tay.
 
 Chi tiết và lý do: xem skill `ios-architecture` trong KVAppKit.
+
+## Module lớn
+
+Feature nhỏ (Settings, About, một màn form) ở `Features/<Name>` như cũ. Feature
+**lớn** — có logic riêng đáng dùng lại hay mở rộng (bản đồ, trình chỉnh sửa, đồng
+bộ, render ảnh) — tách thành một folder module `MyApp/Modules/<Name>/`, vẫn trong
+cùng target, không phải package:
+
+    Modules/Map/
+      MapModule.swift      cửa vào duy nhất: cấu hình + dựng ViewModel/màn
+      Domain/              entity, protocol (cổng), use case, luật thuần — không SwiftUI
+      Data/                adapter MapKit/CoreLocation/API — chỉ module và DI/ thấy
+      UI/                  màn + ViewModel + view con của module
+
+Khi tạo module đầu tiên, thêm dòng `Modules/` vào cây **Kiến trúc** ở trên — luật
+10 so cây đó với đĩa. Luật 17 của `check-arch.sh` giữ module là một khối đóng: nó
+không dùng type của app hay module khác, và `Data/` của nó chỉ chính nó và `DI/`
+được nhắc. Cách tách: skill `ios-modules` trong KVAppKit.
 
 ## iPad
 
@@ -118,8 +136,8 @@ xem `ios-architecture/references/ios16.md`.
 ## Lệnh
 
 ```bash
-./tools/check-arch.sh              # 16 luật phân tầng
-./tools/check-arch-selftest.sh     # chứng minh 16 luật đó còn hiệu lực
+./tools/check-arch.sh              # 17 luật phân tầng
+./tools/check-arch-selftest.sh     # chứng minh 17 luật đó còn hiệu lực
 ./tools/check-l10n.sh              # text mới đã dịch đủ 19 ngôn ngữ chưa
 ./tools/verify.sh                  # tất cả + build + test
 ```
