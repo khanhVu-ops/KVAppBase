@@ -37,8 +37,9 @@ Một vertical slice đầy đủ, đã build và test được:
   detail (seed từ list hoặc fetch theo id, huỷ đơn có xác nhận).
 - **`MyApp/Features/Auth`** — sign-in với validate ở use case, `DebouncedField`.
 - **`DesignSystem/Modifiers`** + **`Components`** — modifier và view dùng chung:
-  `onFirstAppear`, `alert(_:onDismiss:)`, `cardStyle`, `dismissKeyboardOnTap`, `tapTarget`, `readableWidth`, `adaptiveTabStyle`,
-  `LoadableContent`, `PrimaryButtonStyle`.
+  `onFirstAppear`, `alert(_:onDismiss:)`, `cardStyle`, `dismissKeyboardOnTap`, `tapTarget`, `readableWidth`, `adaptiveTabStyle`, `appAnimation`, `appearAnimation`,
+  `LoadableContent`, `PrimaryButtonStyle`, `.pressable`. Token chuyển động `AppMotion`
+  (`quick · standard · emphasized · fade`, tự về crossfade khi bật Reduce Motion).
 - 19 test qua ba tầng: Domain thuần, Data qua `KVMockNetworkSession`, ViewModel
   qua `KVRouterSpy`.
 
@@ -69,7 +70,7 @@ cùng module thấy nhau không cần `import`. `tools/check-arch.sh` là thứ 
 và nó suy luật từ chính source — đọc tên type khai báo dưới `Data/` rồi tìm chúng
 ở nơi không được biết, nên không cần danh sách bảo trì tay.
 
-`tools/check-arch-selftest.sh` chứng minh 15 luật đó **vẫn bắt được vi phạm**: nó
+`tools/check-arch-selftest.sh` chứng minh 16 luật đó **vẫn bắt được vi phạm**: nó
 tạo một vi phạm thật cho từng luật rồi kiểm tra script có fail. Một luật im lặng
 ngừng khớp còn tệ hơn không có luật.
 
@@ -117,8 +118,8 @@ xem `ios-architecture/references/ios16.md`.
 ## Lệnh
 
 ```bash
-./tools/check-arch.sh              # 15 luật phân tầng
-./tools/check-arch-selftest.sh     # chứng minh 15 luật đó còn hiệu lực
+./tools/check-arch.sh              # 16 luật phân tầng
+./tools/check-arch-selftest.sh     # chứng minh 16 luật đó còn hiệu lực
 ./tools/check-l10n.sh              # text mới đã dịch đủ 19 ngôn ngữ chưa
 ./tools/verify.sh                  # tất cả + build + test
 ```

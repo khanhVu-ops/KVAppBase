@@ -261,6 +261,14 @@ probe_file "15 · Feature rẽ bố cục theo userInterfaceIdiom" Features/__Pr
     'import UIKit
 let __probeIsPad = UIDevice.current.userInterfaceIdiom == .pad'
 
+probe_file "16 · Spring viết số tay trong Feature" Features/__Probe.swift \
+    'import SwiftUI
+func __probe() { withAnimation(.spring(response: 0.3, dampingFraction: 0.8)) {} }'
+
+probe_file "16 · .animation(.easeInOut) trong Feature" Features/__Probe.swift \
+    'import SwiftUI
+struct ZZProbeView: View { var body: some View { Text(verbatim: "x").animation(.easeInOut(duration: 0.2), value: 1) } }'
+
 echo
 if [ "$fail_count" -gt 0 ]; then
     printf '\033[31m%d/%d phép kiểm không bắt được vi phạm.\033[0m\n' "$fail_count" "$((pass_count + fail_count))"

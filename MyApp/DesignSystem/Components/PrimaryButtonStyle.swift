@@ -9,6 +9,7 @@ import SwiftUI
 struct PrimaryButtonStyle: ButtonStyle {
 
     @Environment(\.isEnabled) private var isEnabled
+    @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
@@ -22,8 +23,8 @@ struct PrimaryButtonStyle: ButtonStyle {
                 in: RoundedRectangle(cornerRadius: Radius.m)
             )
             // Reduce Motion users get the colour change without the squash.
-            .scaleEffect(configuration.isPressed ? 0.98 : 1)
-            .animation(.easeOut(duration: 0.12), value: configuration.isPressed)
+            .scaleEffect(configuration.isPressed && !reduceMotion ? 0.98 : 1)
+            .animation(AppMotion.quick, value: configuration.isPressed)
     }
 }
 

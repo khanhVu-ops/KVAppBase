@@ -30,6 +30,12 @@ Màn mới đọc `@Environment(\.appLayout)` / `horizontalSizeClass`, không ba
 `bottomSheet` (tự thành form sheet trên iPad). Chi tiết: README mục iPad, rule
 IPAD-* trong `../KVAppKit/AGENTS.md`.
 
+## Chuyển động
+
+Animation trong `Features/` dùng `AppMotion` qua `withAppAnimation` / `.appAnimation`
+(luật 16), không viết số spring/ease. Animation là việc của View, không của
+ViewModel. Chi tiết: skill `ui-motion` trong kit.
+
 ## Text
 
 App khai 19 ngôn ngữ. **Mọi text mới phải vào cả 19 file `MyApp/App/Resources/<lang>.lproj/Localizable.strings`,
@@ -43,7 +49,7 @@ skill `ios-l10n` trong kit.
 ./tools/verify.sh
 ```
 
-15 luật → self-test → l10n → build + test.
+16 luật → self-test → l10n → build + test.
 
 Sửa `check-arch.sh` thì chạy `check-arch-selftest.sh`. Một luật im lặng ngừng
 khớp còn tệ hơn không có luật, vì dấu tick xanh lúc đó chứng nhận điều ngược lại.

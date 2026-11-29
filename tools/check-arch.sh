@@ -482,6 +482,25 @@ else
     pass "Feature không đọc UIScreen.main hay userInterfaceIdiom"
 fi
 
+# ---------------------------------------------------------------------------
+# 16. Chuyển động dùng token `AppMotion`, như màu dùng `AppColor`.
+#     Mười màn viết mười cặp số `.spring(response: 0.3, dampingFraction: 0.8)`,
+#     `.easeInOut(duration: 0.25)` khác nhau là app "giật" theo mười kiểu, và đổi
+#     cảm giác cả app là sửa mười chỗ. Token còn mang sẵn Reduce Motion
+#     (`withAppAnimation`, `.appAnimation`) — số viết tay thì không.
+#     Chỉ soi dòng có animation (`withAnimation`, `.animation(`, `Animation.`,
+#     `transaction`) trong Features/ — `.linear` của gradient không dính.
+#     Ngoại lệ thật ghi `motion-exempt: <lý do>`.
+# ---------------------------------------------------------------------------
+hits=$(code_grep '(withAnimation|\.animation\(|Animation\.|[Tt]ransaction).*\.(spring|interpolatingSpring|easeIn|easeOut|easeInOut|linear|bouncy|snappy|smooth)\b' \
+        --include="*.swift" Features | grep -v 'motion-exempt' || true)
+if [ -n "$hits" ]; then
+    fail "Animation viết số tay thay vì token AppMotion" "$hits" \
+        "dùng AppMotion.quick / .standard / .emphasized / .fade qua withAppAnimation hoặc .appAnimation(_:value:)"
+else
+    pass "Animation trong Features đi qua AppMotion"
+fi
+
 echo
 if [ "$failures" -gt 0 ]; then
     printf '\033[31m%d architecture rule(s) violated.\033[0m\n' "$failures"
