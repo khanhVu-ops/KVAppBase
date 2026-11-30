@@ -236,13 +236,15 @@ compare_tree() {
 }
 
 documented_root=$(grep -oE '^[A-Z][A-Za-z]*/' ../README.md | tr -d '/' | sort -u)
-# Chỉ so folder *tầng*. Bỏ dot-dir (.git, .claude, .agents) và những folder không
-# phải tầng (tools, config, docs). Nếu không, một repo vừa init-base — mang theo
-# .claude và config của kit — fail ngay ở lệnh verify đầu tiên của nó.
+# Chỉ so folder *tầng*, và tầng luôn viết hoa (`MyApp`, `MyAppTests`, `Packages`).
+# Folder viết thường — tools, config, docs, và những thứ repo app tự có như design,
+# research, prototypes — không phải tầng: README chỉ nhận dòng viết hoa nên chúng
+# không bao giờ được khai, và đếm chúng là fail một repo hoàn toàn đúng (đã gặp ở
+# repo app đầu tiên init vào một folder có sẵn tài liệu nghiên cứu).
 actual_root=$(cd .. && find . -maxdepth 1 -type d \
     -not -name '.*' -not -name 'tools' -not -name 'config' -not -name 'docs' \
     -not -name 'fastlane' -not -name 'build' -not -name '*.xcodeproj' \
-    | sed 's|^\./||' | sort -u)
+    | sed 's|^\./||' | grep -E '^[A-Z]' | sort -u)
 documented_layers=$(grep -oE '^  [A-Z][A-Za-z]*/' ../README.md | tr -d ' /' | sort -u)
 actual_layers=$(find . -mindepth 1 -maxdepth 1 -type d -not -name '.*' | sed 's|^\./||' | sort -u)
 

@@ -137,7 +137,7 @@ probe_readme
 
 # Nửa kia của luật 10: folder ở gốc repo, cạnh folder source.
 probe_readme_root() {
-    mkdir -p ../__ProbeRoot && touch ../__ProbeRoot/keep.swift
+    mkdir -p ../ZZProbeRoot && touch ../ZZProbeRoot/keep.swift
     if "$check_arch" >/dev/null 2>&1; then
         printf '\033[31m✗\033[0m 10c · README lệch đĩa (gốc repo) — vi phạm KHÔNG bị bắt\n'
         fail_count=$((fail_count + 1))
@@ -145,7 +145,7 @@ probe_readme_root() {
         printf '\033[32m✓\033[0m 10c · README lệch đĩa (gốc repo)\n'
         pass_count=$((pass_count + 1))
     fi
-    rm -rf ../__ProbeRoot
+    rm -rf ../ZZProbeRoot
 }
 probe_readme_root
 
@@ -270,7 +270,10 @@ probe_file "16 · .animation(.easeInOut) trong Feature" Features/__Probe.swift \
 struct ZZProbeView: View { var body: some View { Text(verbatim: "x").animation(.easeInOut(duration: 0.2), value: 1) } }'
 
 # Luật 17: dựng một module thật (Domain + Data + cửa), vi phạm từng chiều, rồi xoá
-# cả folder — `Modules/` không tồn tại trong template, để lại là luật 9 và 10 đỏ.
+# **đúng** module thử. `Modules/` chỉ bị xoá khi chính selftest tạo ra nó (template
+# chưa có module, để lại là luật 9 và 10 đỏ). App đã có module thật thì
+# `rm -rf Modules` là xoá code của người ta — đã xảy ra thật ở app đầu tiên dùng
+# module: cả module chưa commit bị xoá sạch trong một lần `verify.sh`.
 probe_module() {
     local name="$1" file="$2" body="$3"
     mkdir -p Modules/ZZProbe/Domain Modules/ZZProbe/Data
@@ -290,7 +293,8 @@ probe_module() {
         pass_count=$((pass_count + 1))
     fi
     rm -f "$file"
-    rm -rf Modules
+    rm -rf Modules/ZZProbe
+    rmdir Modules 2>/dev/null || true   # chỉ xoá khi rỗng, tức là selftest đã tạo nó
 }
 
 probe_module "17a · Module dùng type của app" Modules/ZZProbe/Domain/ZZProbeLeak.swift \
